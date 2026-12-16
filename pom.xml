@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>com.highkeen.commons</groupId>
+	<artifactId>commons-parent</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging>
+
+	<name>Highkeen common parent</name>
+	<description>Highkeen common parent</description>
+
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.2.0</version>
+		<relativePath /> <!-- lookup parent from repository -->
+	</parent>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<java.version>21</java.version>
+		<spring-cloud.version>2026.0.0</spring-cloud.version>
+		<javaxElVersion>2.2.4</javaxElVersion>
+		<maven.compiler.source>21</maven.compiler.source>
+		<maven.compiler.target>21</maven.compiler.target>
+		<rdp4j.version>0.2.1</rdp4j.version>
+		<poi.version>5.0.0</poi.version>
+		<poi.schemas>4.1.2</poi.schemas>
+		<axon-spring-boot-starter.version>4.13.2</axon-spring-boot-starter.version>
+		<axon-framework.version>4.13.2</axon-framework.version>
+		<axon-framework-ext.version>4.12.0</axon-framework-ext.version>
+	</properties>
+
+	<modules>
+		<module>commons-util</module>
+		<module>commons-util-reactive</module>
+		<module>commons-dto</module>
+		<module>commons-security-parent</module>
+		<module>commons-core-api</module>
+		<module>commons-dao</module>
+		<module>commons-exception</module>
+		<module>commons-generator</module>
+		<module>commons-base-util</module>
+		<module>commons-file-storage-processor</module>
+		<module>commons-rule-engine-reactive</module>
+		<module>commons-api-http-client-reactive</module>
+		<module>commons-api-http-client-reactive-vo</module>
+		<module>commons-api-client-exception-handler-reactive</module>
+		<module>commons-security-util</module>
+		<module>commons-security-util-reactive</module>
+	</modules>
+
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter</artifactId>
+		</dependency>
+	</dependencies>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.cloud</groupId>
+				<artifactId>spring-cloud-dependencies</artifactId>
+				<version>${spring-cloud.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<dependency>
+				<groupId>junit</groupId>
+				<artifactId>junit</artifactId>
+				<version>${junit.version}</version>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
+				<groupId>org.projectlombok</groupId>
+				<artifactId>lombok</artifactId>
+				<version>${lombok.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>com.github.drapostolos</groupId>
+				<artifactId>rdp4j</artifactId>
+				<version>${rdp4j.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>commons-net</groupId>
+				<artifactId>commons-net</artifactId>
+				<version>3.7.2</version>
+			</dependency>
+
+			<dependency>
+				<groupId>com.jcraft</groupId>
+				<artifactId>jsch</artifactId>
+				<version>0.1.55</version>
+			</dependency>
+			<dependency>
+				<groupId>io.rest-assured</groupId>
+				<artifactId>json-path</artifactId>
+				<version>7.0.0</version>
+			</dependency>
+			<dependency>
+				<groupId>args4j</groupId>
+				<artifactId>args4j</artifactId>
+				<version>2.33</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi</artifactId>
+				<version>${poi.version}</version>
+			</dependency>
+
+			<!-- https://mvnrepository.com/artifact/org.apache.poi/poi-ooxml -->
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-ooxml</artifactId>
+				<version>${poi.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-ooxml-schemas</artifactId>
+				<version>${poi.schemas}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.apache.xmlbeans</groupId>
+				<artifactId>xmlbeans</artifactId>
+				<version>4.0.0</version>
+			</dependency>
+
+			<dependency>
+				<groupId>com.amazonaws</groupId>
+				<artifactId>aws-java-sdk</artifactId>
+				<version>${aws-sdk.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.axonframework</groupId>
+				<artifactId>axon-spring-boot-starter</artifactId>
+				<version>${axon-spring-boot-starter.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.axonframework</groupId>
+				<artifactId>axon-modelling</artifactId>
+				<version>${axon-framework.version}</version>
+			</dependency>
+
+
+			<dependency>
+				<groupId>org.axonframework</groupId>
+				<artifactId>axon-messaging</artifactId>
+				<version>${axon-framework.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.axonframework</groupId>
+				<artifactId>axon-configuration</artifactId>
+				<version>${axon-framework.version}</version>
+			</dependency>
+
+
+			<dependency>
+				<groupId>org.axonframework.extensions.mongo</groupId>
+				<artifactId>axon-mongo</artifactId>
+				<version>${axon-framework-ext.version}</version>
+				<scope>compile</scope>
+			</dependency>
+
+			<dependency>
+				<groupId>org.axonframework</groupId>
+				<artifactId>axon-spring</artifactId>
+				<version>${axon-framework.version}</version>
+			</dependency>
+
+			<!-- internal dependency -->
+			<dependency>
+				<groupId>com.highkeen.commons</groupId>
+				<artifactId>commons-exception</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.highkeen.commons</groupId>
+				<artifactId>commons-dto</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>com.highkeen.commons</groupId>
+				<artifactId>commons-base-util</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>com.highkeen.commons</groupId>
+				<artifactId>commons-generator</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.highkeen.commons</groupId>
+				<artifactId>commons-api-http-client-reactive-vo</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.highkeen.commons</groupId>
+				<artifactId>commons-security-keycloak</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.highkeen.commons</groupId>
+				<artifactId>commons-api-client-exception-handler-reactive</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<repositories>
+		<repository>
+			<id>oss-sonatype</id>
+			<url>https://oss.sonatype.org/</url>
+		</repository>
+	</repositories>
+	<build>
+		<plugins>
+		</plugins>
+		<extensions>
+			<extension>
+				<groupId>io.packagecloud.maven.wagon</groupId>
+				<artifactId>maven-packagecloud-wagon</artifactId>
+				<version>0.0.6</version>
+			</extension>
+		</extensions>
+	</build>
+</project>
+
+

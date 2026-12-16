@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<artifactId>commons-dao-parent</artifactId>
+	<packaging>pom</packaging>
+
+	<name>Highkeen common dao parent</name>
+	<description>Highkeen common dao parent</description>
+
+	<parent>
+		<groupId>com.highkeen.commons</groupId>
+		<artifactId>commons-parent</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+		<relativePath>../pom.xml</relativePath>
+	</parent>
+	
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<java.version>21</java.version>
+		<javaxElVersion>2.2.4</javaxElVersion>
+		<maven.compiler.source>21</maven.compiler.source>
+		<maven.compiler.target>21</maven.compiler.target>
+		<rdp4j.version>0.2.1</rdp4j.version>
+		<poi.version>3.13</poi.version>
+		<axon-spring-boot-starter.version>4.13.2</axon-spring-boot-starter.version>
+		<axon-framework.version>4.13.2</axon-framework.version>
+	</properties>
+
+	<modules>
+		<module>commons-dao-util</module>
+		<module>commons-dao-jpa</module>
+		<module>commons-dao-elastic-search</module>
+		<module>commons-dao-mongo-db-commons</module>
+		<module>commons-dao-mongo-db</module>
+		<module>commons-dao-mongo-db-reactive</module>
+		<module>commons-dao-model</module>
+		<module>commons-dao-rdbms-reactive</module>
+	</modules>
+
+	<dependencies>
+
+	</dependencies>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.highkeen.commons</groupId>
+				<artifactId>commons-dao-util</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			
+			<dependency>
+				<groupId>com.highkeen.commons</groupId>
+				<artifactId>commons-dao-mongo-db-commons</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+
+		</dependencies>
+	</dependencyManagement>
+
+	<repositories>
+		<repository>
+			<id>oss-sonatype</id>
+			<url>https://oss.sonatype.org/</url>
+		</repository>
+	</repositories>
+	<build>
+		<plugins>
+		</plugins>
+	</build>
+</project>
+
+

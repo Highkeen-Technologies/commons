@@ -1,0 +1,101 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/maven-v4_0_0.xsd">
+
+
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>com.highkeen.commons</groupId>
+		<artifactId>commons-parent</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+		<relativePath>../pom.xml</relativePath>
+	</parent>
+	<artifactId>commons-rule-engine-reactive</artifactId>
+	<packaging>jar</packaging>
+
+	<name>Highkeen common rule engine reactive</name>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<java.version>14</java.version>
+		<junitVersion>4.12</junitVersion>
+		<guava.version>21.0</guava.version>
+		<mvel.version>2.5.2.Final</mvel.version>
+	</properties>
+
+	<dependencies>
+
+		<!--Guava -->
+		<dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+			<version>${guava.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>io.projectreactor</groupId>
+			<artifactId>reactor-core</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.mvel</groupId>
+			<artifactId>mvel2</artifactId>
+			<version>${mvel.version}</version>
+		</dependency>
+
+		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<!-- https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-test -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>io.projectreactor</groupId>
+			<artifactId>reactor-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+
+
+
+		<!-- internal dependency -->
+
+
+
+		<dependency>
+			<groupId>com.highkeen.commons</groupId>
+			<artifactId>commons-dto</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.highkeen.commons</groupId>
+			<artifactId>commons-base-util</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.highkeen.commons</groupId>
+			<artifactId>commons-exception</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.highkeen.commons</groupId>
+			<artifactId>commons-generator</artifactId>
+		</dependency>
+
+
+
+	</dependencies>
+</project>
