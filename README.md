@@ -9,7 +9,7 @@ Shared Java libraries used by Highkeen microservices: exceptions and error handl
 | **Java** | 21 |
 | **Spring Boot** | 4.2.0 (parent POM) |
 | **Spring Cloud** | 2026.0.0 |
-| **Axon Framework** | 4.13.2 |
+| **Axon Framework** | 5.1.2 (matches [OpenDCB](https://github.com/Highkeen-Technologies/opendcb)) |
 
 ---
 
@@ -35,7 +35,6 @@ Shared Java libraries used by Highkeen microservices: exceptions and error handl
 | `commons-util-reactive` | WebFlux global error handler (`HighkeenReactiveExceptionHandler`) | [util.md](docs/api/util.md#commons-util-reactive) |
 | `commons-dto` | Shared DTOs and enums (`PageRequest`, `AddressDto`, `ProcessStep`, `Status`, ...) | [dto.md](docs/api/dto.md) |
 | `commons-generator` | Snowflake-style `SequenceGenerator`, `CodeGenerationUtil`, bill numbers, code prefixes | [generator.md](docs/api/generator.md) |
-| `commons-core-api` | Axon CQRS base commands/events, `AuditEntry`, Mongo-backed Axon stores, Mongo counters | [core-api.md](docs/api/core-api.md) |
 | `commons-dao` (parent) | Persistence base classes — see sub-modules below | [dao.md](docs/api/dao.md) |
 | &nbsp;&nbsp;`commons-dao-util` | `Criteria`, `CriteriasBuilder`, `SortUtil` | [dao.md](docs/api/dao.md#commons-dao-util) |
 | &nbsp;&nbsp;`commons-dao-jpa` | `AbstractBaseEntity`, `AbstractBaseEntityRepository`, criteria → JPA `Specification` | [dao.md](docs/api/dao.md#commons-dao-jpa) |
@@ -52,8 +51,8 @@ Shared Java libraries used by Highkeen microservices: exceptions and error handl
 | &nbsp;&nbsp;`commons-security-api-client` | Feign interceptor that relays the user token or fetches a service token | [security.md](docs/api/security.md#commons-security-api-client-feign) |
 | &nbsp;&nbsp;`commons-security-reactive-api-client` | Load-balanced `WebClient` with token relay / client-credentials | [security.md](docs/api/security.md#commons-security-reactive-api-client-webclient) |
 | &nbsp;&nbsp;`commons-security-keycloak` | Keycloak admin client and `AuthzClient` beans | [security.md](docs/api/security.md#commons-security-keycloak) |
-| `commons-security-util` | Axon audit interceptor, servlet `AuditEntryProvider` | [security.md](docs/api/security.md#audit-integration) |
-| `commons-security-util-reactive` | Reactive `AuditEntry` provider | [security.md](docs/api/security.md#audit-integration) |
+| `commons-security-util` | Axon 5 auto-configuration: audit metadata on commands/events, command validation | [axon.md](docs/api/axon.md) |
+| `commons-security-util-reactive` | `ReactiveAuditMetadata` for sending Axon commands from WebFlux | [axon.md](docs/api/axon.md#webflux-services-commons-security-util-reactive) |
 | `commons-api-http-client-reactive-vo` | Value objects describing an external API call (`ApiConfigurationVO`, ...) | [http-client-reactive.md](docs/api/http-client-reactive.md) |
 | `commons-api-http-client-reactive` | `HttpClientReactiveUtil` and `APIResponseAggregator` (configuration-driven API calls) | [http-client-reactive.md](docs/api/http-client-reactive.md) |
 | `commons-api-client-exception-handler-reactive` | Maps downstream HTTP error bodies back into `HighkeenException`s | [exception.md](docs/api/exception.md#reactive-client-error-mapping) |
@@ -72,7 +71,6 @@ Internal (Highkeen) dependencies of each module, taken from the POMs:
 | `commons-dto` | — |
 | `commons-base-util` | `commons-exception` |
 | `commons-generator` | `commons-base-util` |
-| `commons-core-api` | `commons-dto`, `commons-generator` |
 | `commons-util` | `commons-dto`, `commons-base-util`, `commons-exception` |
 | `commons-util-reactive` | `commons-dto`, `commons-base-util`, `commons-exception` |
 | `commons-rule-engine-reactive` | `commons-dto`, `commons-base-util`, `commons-exception`, `commons-generator` |
@@ -84,8 +82,8 @@ Internal (Highkeen) dependencies of each module, taken from the POMs:
 | other `commons-dao-*` | `commons-dao-util` (Mongo modules also `commons-dao-mongo-db-commons`) |
 | `commons-security` | `commons-security-config`, `commons-security-keycloak`, `commons-dto` |
 | other `commons-security-*` (under `commons-security-parent`) | `commons-security-config` |
-| `commons-security-util` | `commons-security`, `commons-core-api` |
-| `commons-security-util-reactive` | `commons-reactive-security`, `commons-core-api`, `commons-exception` |
+| `commons-security-util` | `commons-security`, `commons-base-util` |
+| `commons-security-util-reactive` | `commons-reactive-security`, `commons-exception` |
 
 ---
 
@@ -145,7 +143,7 @@ public class MyServiceApplication {
 }
 ```
 
-Scanning only the sub-packages you need avoids pulling in configuration you did not ask for (for example the Axon config in `com.highkeen.commons.coreapi.config`).
+Scanning only the sub-packages you need avoids pulling in configuration you did not ask for (`commons-security-util` is the exception: its Axon setup is Spring Boot auto-configuration and needs no scanning).
 
 ### 3. Typical stacks
 
@@ -225,7 +223,7 @@ Per-module reference with usage examples lives in [`docs/api/`](docs/api/README.
 3. [Servlet & reactive utilities](docs/api/util.md)
 4. [DTOs](docs/api/dto.md)
 5. [Generators](docs/api/generator.md)
-6. [Core API (Axon / audit)](docs/api/core-api.md)
+6. [Axon 5 integration (audit & validation)](docs/api/axon.md)
 7. [Data access (DAO)](docs/api/dao.md)
 8. [Security](docs/api/security.md)
 9. [Reactive HTTP client](docs/api/http-client-reactive.md)

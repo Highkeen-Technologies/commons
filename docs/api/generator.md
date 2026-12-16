@@ -12,8 +12,6 @@
 
 Package root: `com.highkeen.commons.generator`
 
-For database-backed sequences (guaranteed unique across instances) see [`MongoCounterUtil`](core-api.md#mongocounterutil).
-
 ---
 
 ## `SequenceGenerator`

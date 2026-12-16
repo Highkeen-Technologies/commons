@@ -13,6 +13,7 @@ import com.highkeen.commons.exception.message.ExceptionMessage;
 import com.highkeen.commons.util.DateUtil;
 import com.highkeen.commons.util.Pair;
 import com.highkeen.commons.util.business.exception.HighkeenException;
+import com.highkeen.commons.util.reactive.rest.exception.handler.HighkeenReactiveExceptionHandler;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,8 +31,8 @@ public class GlobalErrorAttributes extends DefaultErrorAttributes{
         Map<String, Object> map = new LinkedHashMap<>();
         HttpStatus httpStatus=null;
         
-        if(throwable.getClass().getName().equals("org.axonframework.messaging.HandlerExecutionException") && throwable.getCause() instanceof HighkeenException) {
-        	HighkeenException exception= (HighkeenException) throwable.getCause();
+        HighkeenException exception = HighkeenReactiveExceptionHandler.findHighkeenException(throwable);
+        if (exception != null) {
         	map.put("code", exception.getErrorCd());
         	map.put("message", exception.getMessage());
         	httpStatus=HttpStatusMap.getStatus(exception.getClass());

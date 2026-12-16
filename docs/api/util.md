@@ -136,12 +136,9 @@ try (PreparedStatement ps = conn.prepareStatement("insert into member(name, sum_
 }
 ```
 
-### Other classes
+### Classes from `commons-base-util`
 
-| Class | Note |
-|---|---|
-| `FtpWatcherEvent`, `FtpWatcherEventPublisher` | Spring `ApplicationEvent` (`ADDED`, `EDITED`, `REMOVED`) for FTP directory changes. The watcher implementations (`FtpWatcher`, `ftp.*`) are currently commented out. |
-| `AuditUtil`, `FileUtil`, `JsonUtil`, `Pair`, `YamlPropertySourceFactory`, `VerificationURLConfiguration` | Duplicates of the classes in [`commons-base-util`](base-util.md) (same package names). Prefer the `commons-base-util` versions. |
+`commons-util` depends on `commons-base-util`, so `AuditUtil`, `FileUtil`, `JsonUtil`, `Pair`, `YamlPropertySourceFactory` and `VerificationURLConfiguration` are available here too — see [base utilities](base-util.md).
 
 ---
 
@@ -166,8 +163,7 @@ Package `com.highkeen.commons.util.reactive.rest.exception.handler`. A WebFlux `
 | Error | Status | `code` / `message` |
 |---|---|---|
 | `HighkeenException` (or subclass) | `HttpStatusMap.getStatus(...)` (400 / 404 / 423) | exception's `errorCd` / message |
-| Axon `CommandExecutionException` whose details hold a `HighkeenException` | as above | as above |
-| Axon `CommandExecutionException` without details | 500 | `ERR-08` / Internal server error |
+| Any exception whose cause chain contains a `HighkeenException` (e.g. thrown inside an Axon command handler and wrapped by `CompletableFuture`) | as above | as above |
 | `AccessDeniedException` | 401 | `ERR-07` / Unauthorized |
 | anything else | 500 | `ERR-08` / Internal server error |
 
@@ -181,7 +177,7 @@ Mono<ClaimDto> get(@PathVariable String id) {
 }
 ```
 
-Axon command handlers: `CommonMessageHandlerWrapperInterceptor` (in [`commons-core-api`](core-api.md)) wraps handler exceptions into `CommandExecutionException` with the original exception as *details*, so a `HighkeenException` thrown inside an aggregate reaches the client with the right status.
+Axon command handlers: throw `HighkeenException`s directly. Axon 5 hands the original exception to the caller, and the handler finds it in the cause chain — see [axon.md](axon.md#errors-from-command-handlers).
 
 ### `GlobalErrorAttributes`
 
@@ -189,4 +185,4 @@ Axon command handlers: `CommonMessageHandlerWrapperInterceptor` (in [`commons-co
 
 ### `JsonUtil`
 
-Same API as [`commons-base-util` `JsonUtil`](base-util.md#jsonutil).
+Provided by `commons-base-util` (a dependency of this module) — see [`JsonUtil`](base-util.md#jsonutil).

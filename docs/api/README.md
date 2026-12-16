@@ -9,7 +9,7 @@ Per-module reference with usage examples. Start with the [project README](../../
 | 3 | [Servlet & reactive utilities](util.md) | `commons-util`, `commons-util-reactive` | Global JSON error responses, misc helpers, JDBC setters |
 | 4 | [DTOs](dto.md) | `commons-dto` | Paging requests, addresses, email, bulk-upload process DTOs, shared enums |
 | 5 | [Generators](generator.md) | `commons-generator` | Unique IDs, entity codes, bill numbers |
-| 6 | [Core API](core-api.md) | `commons-core-api` | Axon commands/events with audit info, Mongo counters |
+| 6 | [Axon 5 integration](axon.md) | `commons-security-util`, `commons-security-util-reactive` | Record who sent each command/event; validate commands |
 | 7 | [Data access](dao.md) | `commons-dao-*` | Base entities with audit columns, paginated/criteria repositories |
 | 8 | [Security](security.md) | `commons-security-*`, `commons-reactive-security`, `commons-security-util*` | Keycloak JWT protection, current user, service-to-service tokens |
 | 9 | [Reactive HTTP client](http-client-reactive.md) | `commons-api-http-client-reactive*` | Call APIs defined as configuration; fetch several look-ups at once |

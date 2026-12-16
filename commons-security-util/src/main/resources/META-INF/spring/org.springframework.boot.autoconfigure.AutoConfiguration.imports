@@ -1,0 +1,2 @@
+com.highkeen.commons.util.security.axon.HighkeenAxonAutoConfiguration
+com.highkeen.commons.util.security.axon.HighkeenAxonValidationAutoConfiguration

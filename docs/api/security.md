@@ -7,7 +7,7 @@ Keycloak / OAuth2 support for Highkeen services. Sub-modules of `commons-securit
 | Protect your endpoints with Keycloak JWTs | `commons-security` | `commons-reactive-security` |
 | Read the current user | `UserMetaDataContextHolder` | `UserMetaDataContextHolderReactive` |
 | Call other services with a token | `commons-security-api-client` (Feign) | `commons-security-reactive-api-client` (WebClient) |
-| Fill `AuditEntry` from the JWT | `commons-security-util` | `commons-security-util-reactive` |
+| Put the JWT user on Axon commands/events | `commons-security-util` (automatic) | `commons-security-util-reactive` (`ReactiveAuditMetadata`) |
 | Keycloak admin / authz clients | `commons-security-keycloak` | `commons-security-keycloak` |
 
 All are wired through component scanning of `com.highkeen.commons` (see the [README](../../README.md#2-enable-component-scanning)).
@@ -154,11 +154,6 @@ if (!UserMetaDataContextHolder.isCurrentUserAllowedToExecuteOperationByUserType(
     throw new HighkeenException(ExceptionMessage.UNAUTH.getErrorCd(), "Access denied");
 }
 ```
-
-### Other
-
-- `CommonSettings` — empty `Map<String, List<ScopeVO>> scopeMap` bean if none exists.
-- `resource.authorization.*` — `ActionType`, `IdentityTeminologyPrefix`, `ResourceOpsDTO`, `PolicyRoleMappingDTO`, `ScopeVO`. The Keycloak UMA classes `AuthzVerify` / `ResourceOperation` are commented out.
 
 ---
 
@@ -327,27 +322,4 @@ keycloak.realm("highkeen").users().create(user);
 
 ## Audit integration
 
-### commons-security-util (servlet + Axon)
-
-| Class | Description |
-|---|---|
-| `AuditEntryProviderImpl` | `AuditEntryProvider` that reads the user from `UserMetaDataContextHolder` (`ANONYMOUS` on failure). ⚠️ `orgCode` is hard-coded to `ORG-321`. |
-| `SecurityDeligationConfiguration` | Registers the provider with `AuditEntry`, adds `AuditEntityRegisterInterceptor` to all Axon event processors, and declares a `SimpleQueryBus`. |
-| `AuditEntityRegisterInterceptor` | For events extending `AuditableAbstractEvent`, sets `AuditUtil.setCurrentUserId(event.getAuditEntry().getWho())` so JPA projections get the original user in `created_by` / `updated_by`. |
-
-```java
-// In a servlet controller
-commandGateway.sendAndWait(new CreatePlanCommand(id, name, AuditEntry.getCurrentUser()));
-```
-
-### commons-security-util-reactive
-
-| Class | Description |
-|---|---|
-| `ReactiveAuditEntityProvider.getCurrentAuditEntity()` | `Mono<AuditEntry>` from the reactive security context; falls back to `ANONYMOUS`. |
-| `SecurityDeligationConfigurationReactive` | Registers any `AuditEntryProvider` bean with `AuditEntry`. |
-
-```java
-return ReactiveAuditEntityProvider.getCurrentAuditEntity()
-        .flatMap(audit -> Mono.fromFuture(commandGateway.send(new CreatePlanCommand(id, name, audit))));
-```
+Moved to [axon.md](axon.md). Audit information now travels as Axon 5 message metadata (`who`, `orgCode`, `userType`).

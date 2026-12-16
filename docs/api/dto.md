@@ -81,8 +81,6 @@ AddressDto address = AddressDto.builder()
         .build();
 ```
 
-Convert to/from the domain `Address` with [`AddressUtil`](core-api.md#addressutil).
-
 ---
 
 ## Email
@@ -189,7 +187,6 @@ Serialized with a `type` discriminator:
 
 | Class | Fields |
 |---|---|
-| `FtpConnectionParameters` | `host`, `workingDirectory`, `username`, `password`, `hostKey`, `passPhrase`, `pullOnStartup` |
 | `WorkflowJobStepStatus` | `status`, `errorLog` |
 
 ---

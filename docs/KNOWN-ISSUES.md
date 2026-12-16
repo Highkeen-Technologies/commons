@@ -28,16 +28,12 @@ Behaviour found while writing the API docs that differs from what the API name o
 | Location | Issue | Workaround |
 |---|---|---|
 | `ExcelUtil.getColumns` | Sheet selection inverted: an empty name calls `getSheet(null)` (NPE); a non-empty name reads sheet 0. | Pass any non-empty name to read the first sheet. |
-| `AddressUtil.domainApisToDtos` | `filter(List::isEmpty)` is inverted — non-empty input returns an empty list. | Map with `domainApiToDto` yourself. |
-| `MongoCounterUtil` | Database name hard-coded to `fettle`. | — |
-| `commons-util`, `commons-util-reactive` vs `commons-base-util` | `commons-util` re-declares `com.highkeen.commons.util.{AuditUtil,FileUtil,JsonUtil,Pair,YamlPropertySourceFactory,VerificationURLConfiguration}` and `commons-util-reactive` re-declares `JsonUtil`, with the same fully-qualified names as `commons-base-util` — which both modules depend on. Whichever jar is first on the classpath wins, so changes to one copy may silently not apply. | Keep the copies identical, or delete the duplicates from `commons-util*`. |
 
 ## Security
 
 | Location | Issue | Workaround |
 |---|---|---|
 | `KeycloakRealmRoleConverter`, `KeycloakReactiveRealmRoleConverter` | NPE if the JWT has no `scope` or no `realm_access` claim (e.g. some service-account tokens). | Make sure Keycloak includes both claims. |
-| `AuditEntryProviderImpl` | `orgCode` hard-coded to `ORG-321`. | Provide your own `AuditEntryProvider` bean. |
 | `R2DBCConfig` | Auditor hard-coded to `"codeflow"`. | Declare your own `@Primary ReactiveAuditorAware` (different bean name). |
 | `FeignClientConfiguration` | Fetches a new client-credentials token on every call (no caching); error message names the wrong property. | — |
 | `HighkeenSecurityContext` in reactive code | Thread-local; Reactor may run the request on a different thread, so `SYSTEM` identity may not be seen by `DelegeteFilterFunction`. | Use a dedicated OAuth2 client-credentials `WebClient` for background jobs. |
@@ -76,6 +72,5 @@ Behaviour found while writing the API docs that differs from what the API name o
 
 | Location | Issue |
 |---|---|
-| `commons-dao/src` | Legacy JPA classes that aren't compiled (parent is `pom` packaging). Safe to delete. |
-| `commons-util/.../FtpWatcher.java`, `util/ftp/*`, `commons-security/.../AuthzVerify.java`, `ResourceOperation.java` | Fully commented-out code. |
 | All modules | No Spring Boot auto-configuration; consumers must component-scan `com.highkeen.commons`. |
+| Tests | Only `DateUtilTest` and `MVELParserTest` exist. The HTTP client, rule engine, validators, DAO criteria and file parsers/writers have no tests. |

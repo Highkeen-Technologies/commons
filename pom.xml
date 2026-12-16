@@ -24,15 +24,12 @@
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<java.version>21</java.version>
 		<spring-cloud.version>2026.0.0</spring-cloud.version>
-		<javaxElVersion>2.2.4</javaxElVersion>
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
-		<rdp4j.version>0.2.1</rdp4j.version>
 		<poi.version>5.0.0</poi.version>
 		<poi.schemas>4.1.2</poi.schemas>
-		<axon-spring-boot-starter.version>4.13.2</axon-spring-boot-starter.version>
-		<axon-framework.version>4.13.2</axon-framework.version>
-		<axon-framework-ext.version>4.12.0</axon-framework-ext.version>
+		<!-- Keep in step with the Axon version OpenDCB is built against (com.highkeen.opendcb:*-axon5.1) -->
+		<axon.version>5.1.2</axon.version>
 	</properties>
 
 	<modules>
@@ -40,7 +37,6 @@
 		<module>commons-util-reactive</module>
 		<module>commons-dto</module>
 		<module>commons-security-parent</module>
-		<module>commons-core-api</module>
 		<module>commons-dao</module>
 		<module>commons-exception</module>
 		<module>commons-generator</module>
@@ -64,6 +60,14 @@
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
+				<groupId>org.axonframework</groupId>
+				<artifactId>axon-framework-bom</artifactId>
+				<version>${axon.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+
+			<dependency>
 				<groupId>org.springframework.cloud</groupId>
 				<artifactId>spring-cloud-dependencies</artifactId>
 				<version>${spring-cloud.version}</version>
@@ -84,31 +88,9 @@
 			</dependency>
 
 			<dependency>
-				<groupId>com.github.drapostolos</groupId>
-				<artifactId>rdp4j</artifactId>
-				<version>${rdp4j.version}</version>
-			</dependency>
-
-			<dependency>
-				<groupId>commons-net</groupId>
-				<artifactId>commons-net</artifactId>
-				<version>3.7.2</version>
-			</dependency>
-
-			<dependency>
-				<groupId>com.jcraft</groupId>
-				<artifactId>jsch</artifactId>
-				<version>0.1.55</version>
-			</dependency>
-			<dependency>
 				<groupId>io.rest-assured</groupId>
 				<artifactId>json-path</artifactId>
 				<version>7.0.0</version>
-			</dependency>
-			<dependency>
-				<groupId>args4j</groupId>
-				<artifactId>args4j</artifactId>
-				<version>2.33</version>
 			</dependency>
 
 			<dependency>
@@ -134,51 +116,6 @@
 				<groupId>org.apache.xmlbeans</groupId>
 				<artifactId>xmlbeans</artifactId>
 				<version>4.0.0</version>
-			</dependency>
-
-			<dependency>
-				<groupId>com.amazonaws</groupId>
-				<artifactId>aws-java-sdk</artifactId>
-				<version>${aws-sdk.version}</version>
-			</dependency>
-
-			<dependency>
-				<groupId>org.axonframework</groupId>
-				<artifactId>axon-spring-boot-starter</artifactId>
-				<version>${axon-spring-boot-starter.version}</version>
-			</dependency>
-
-			<dependency>
-				<groupId>org.axonframework</groupId>
-				<artifactId>axon-modelling</artifactId>
-				<version>${axon-framework.version}</version>
-			</dependency>
-
-
-			<dependency>
-				<groupId>org.axonframework</groupId>
-				<artifactId>axon-messaging</artifactId>
-				<version>${axon-framework.version}</version>
-			</dependency>
-
-			<dependency>
-				<groupId>org.axonframework</groupId>
-				<artifactId>axon-configuration</artifactId>
-				<version>${axon-framework.version}</version>
-			</dependency>
-
-
-			<dependency>
-				<groupId>org.axonframework.extensions.mongo</groupId>
-				<artifactId>axon-mongo</artifactId>
-				<version>${axon-framework-ext.version}</version>
-				<scope>compile</scope>
-			</dependency>
-
-			<dependency>
-				<groupId>org.axonframework</groupId>
-				<artifactId>axon-spring</artifactId>
-				<version>${axon-framework.version}</version>
 			</dependency>
 
 			<!-- internal dependency -->
@@ -240,5 +177,4 @@
 		</extensions>
 	</build>
 </project>
-
 

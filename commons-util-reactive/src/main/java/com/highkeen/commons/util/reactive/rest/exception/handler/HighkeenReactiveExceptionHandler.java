@@ -2,9 +2,7 @@ package com.highkeen.commons.util.reactive.rest.exception.handler;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Optional;
 
-import org.axonframework.commandhandling.CommandExecutionException;
 import org.springframework.boot.autoconfigure.web.WebProperties;
 import org.springframework.boot.webflux.autoconfigure.error.AbstractErrorWebExceptionHandler;
 import org.springframework.boot.webflux.error.ErrorAttributes;
@@ -59,35 +57,17 @@ public class HighkeenReactiveExceptionHandler extends AbstractErrorWebExceptionH
 		Map<String, Object> map = new LinkedHashMap<>();
 		HttpStatus httpStatus = null;
 		log.info("Class name {}", throwable.getClass().getName());
-		if (throwable.getClass().getName()
-		.equalsIgnoreCase("org.axonframework.commandhandling.CommandExecutionException")) {
-			Optional<Object> details=((CommandExecutionException)throwable).getDetails();
-			
-			HighkeenException exception =details.filter(e -> e instanceof HighkeenException)
-					.map(HighkeenException.class::cast)
-					.orElse(null);
-			if(exception != null) {
-				map.put("code", exception.getErrorCd());
-				map.put("message", exception.getMessage());
-				httpStatus = HttpStatusMap.getStatus(exception.getClass());
-			}
-			else {
-				map.put("code", ExceptionMessage.SERVER_ERROR.getErrorCd());
-				map.put("message", ExceptionMessage.SERVER_ERROR.getErrorDesc());
-				httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-			}
-			
+		HighkeenException exception = findHighkeenException(throwable);
+		if (exception != null) {
+			map.put("code", exception.getErrorCd());
+			map.put("message", exception.getMessage());
+			httpStatus = HttpStatusMap.getStatus(exception.getClass());
 		} else if (throwable.getClass().getName()
 				.equalsIgnoreCase("org.springframework.security.access.AccessDeniedException")) {
 			map.put("code", ExceptionMessage.UNAUTH.getErrorCd());
 			map.put("message", ExceptionMessage.UNAUTH.getErrorDesc());
 			httpStatus = HttpStatus.UNAUTHORIZED;
-		}else if (throwable instanceof HighkeenException) {
-			HighkeenException exception = (HighkeenException)throwable;
-			map.put("code", exception.getErrorCd());
-			map.put("message", exception.getMessage());
-			httpStatus = HttpStatusMap.getStatus(exception.getClass());
-		}else {
+				}else {
 			map.put("code", ExceptionMessage.SERVER_ERROR.getErrorCd());
 			map.put("message", ExceptionMessage.SERVER_ERROR.getErrorDesc());
 			httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -103,4 +83,16 @@ public class HighkeenReactiveExceptionHandler extends AbstractErrorWebExceptionH
 	
 
 
+	/**
+	 * Finds a {@link HighkeenException} in the cause chain. Works whether or not a framework (Axon, Reactor,
+	 * {@code CompletableFuture}) wrapped the original exception.
+	 */
+	public static HighkeenException findHighkeenException(Throwable throwable) {
+		for (Throwable t = throwable; t != null; t = t.getCause() == t ? null : t.getCause()) {
+			if (t instanceof HighkeenException highkeen) {
+				return highkeen;
+			}
+		}
+		return null;
+	}
 }
