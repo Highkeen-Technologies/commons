@@ -135,7 +135,7 @@ Apart from `commons-security-util` (see below), the libraries **do not ship Spri
 
 ```java
 @SpringBootApplication(scanBasePackages = {
-        "com.example.myservice",
+        "com.highkeen.myservice",
         "com.highkeen.commons"          // or narrower, e.g. "com.highkeen.commons.http.client.reactive"
 })
 public class MyServiceApplication {

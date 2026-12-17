@@ -25,7 +25,7 @@ Both classes are Spring `@Component`s in `com.highkeen.commons.http.client.react
 
 ```java
 @SpringBootApplication(scanBasePackages = {
-        "com.example.myservice",
+        "com.highkeen.myservice",
         "com.highkeen.commons.http.client.reactive",
         "com.highkeen.commons.reactive.client"})
 public class MyServiceApplication { }
