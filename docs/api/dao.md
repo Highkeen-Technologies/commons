@@ -13,12 +13,37 @@ All base entities/documents share the same audit columns and soft-delete flag:
 | Property | Column (JPA / R2DBC) | Filled by |
 |---|---|---|
 | `active` | `active` (default `true`) | you (soft delete) |
-| `rowCreatedBy` | `created_by` | JPA: `AuditListener`; others: Spring Data `@CreatedBy` |
+| `rowCreatedBy` | `created_by` | JPA: `AuditListener`; others: Spring Data `@CreatedBy`. The user comes from [`HighkeenAuditor`](#who-is-recorded--highkeenauditor) |
 | `rowCreatedDate` | `created_date` (epoch millis) | as above |
 | `rowLastUpdatedBy` | `updated_by` | as above |
 | `rowLastUpdatedDate` | `updated_date` | as above |
 | `rowLastModProcName` | `row_last_mod_proc_name` | JPA: `AuditUtil.getProcName()` |
 | `rowVersionNbr` | `row_version_nbr` (`@Version`, JPA & R2DBC) | optimistic locking |
+
+### Who is recorded — `HighkeenAuditor`
+
+Package `com.highkeen.commons.dao.domain.audit` (`commons-dao-util`). Every store records the user the same way.
+
+Blocking code (JPA, blocking MongoDB), `HighkeenAuditor.current()`, in this order:
+
+1. [`AuditUtil`](base-util.md#auditutil), when set. Inside an Axon event handler this is the user who sent the original command ([Axon](axon.md)); batch jobs can set it themselves.
+2. The logged-in user from Spring Security's `SecurityContextHolder`, i.e. a normal servlet request. With `commons-security`, this is the `preferred_username` claim. Anonymous users are ignored.
+3. `"NA"` (`HighkeenAuditor.UNKNOWN_AUDITOR`).
+
+Reactive code (R2DBC, reactive MongoDB, Elasticsearch), `HighkeenAuditor.reactiveAuditorAware()`: the authenticated user from the Reactor context, else `"NA"`.
+
+Spring Security and Reactor are optional dependencies; without them that step is skipped.
+
+```java
+// A scheduled job with no logged-in user
+AuditUtil.setCurrentUserId("PREMIUM_RECALC_JOB");
+AuditUtil.setProcName("PREMIUM_RECALC");
+try {
+    policyRepository.saveAll(recalculated);   // created_by / updated_by = PREMIUM_RECALC_JOB
+} finally {
+    AuditUtil.clear();
+}
+```
 
 Every base class requires you to implement `PK getKey()` (used by `equals`/`hashCode`).
 
@@ -98,7 +123,7 @@ public class PlanEntity extends AbstractBaseEntity<String> {
 }
 ```
 
-`AuditListener` (`@PrePersist` / `@PreUpdate`) fills the audit columns from [`AuditUtil`](base-util.md#auditutil) (`"NA"` if no user is set). The listener is a Spring bean named `adl`, so `com.highkeen.commons.dao.jpa` must be component-scanned.
+`AuditListener` (`@PrePersist` / `@PreUpdate`) fills the audit columns: the user from [`HighkeenAuditor`](#who-is-recorded--highkeenauditor) (so a plain `repository.save(...)` in a REST controller records the logged-in user), the process name from `AuditUtil.getProcName()` (default `"Manual"`). The listener is a Spring bean named `adl`, so `com.highkeen.commons.dao.jpa` must be component-scanned.
 
 ### Repository — `AbstractBaseEntityRepository<T, ID>`
 
@@ -163,7 +188,7 @@ public class MemberEntity extends AbstractReactiveBaseEntity<String> {
 }
 ```
 
-Audit columns use Spring Data `@CreatedBy`/`@CreatedDate`/... and are filled by R2DBC auditing. `R2DBCConfig` enables `@EnableR2dbcAuditing` with a bean `highkeenReactiveAuditorAware` that returns the authenticated user's name from the reactive security context (with `commons-reactive-security`, the `preferred_username` claim), or `"NA"` when there is no authenticated user (the same fallback as `commons-dao-jpa`). To use a different auditor, declare your own and mark it `@Primary`:
+Audit columns use Spring Data `@CreatedBy`/`@CreatedDate`/... and are filled by R2DBC auditing. `R2DBCConfig` enables `@EnableR2dbcAuditing` with a bean `highkeenReactiveAuditorAware` (`HighkeenAuditor.reactiveAuditorAware()`): the authenticated user from the reactive security context, or `"NA"`. To use a different auditor, declare your own and mark it `@Primary`:
 
 ```java
 @Bean
@@ -224,7 +249,25 @@ Ready-made entity (`@Table`) for the bulk-upload pipeline: `id`, `prospectId`, `
 | `AbstractBaseDocument<PK>` | Base document with audit fields (`@CreatedBy` etc.) and `active`. Package `com.highkeen.commons.dao.mongodb.domain`. |
 | `MongoDBConfig` | Declares a `MongoTransactionManager` so `@Transactional` works (requires a replica set). |
 
-Enable Mongo auditing in your app (`@EnableMongoAuditing` / `@EnableReactiveMongoAuditing`) and provide an `AuditorAware` for `createdBy`.
+The library doesn't switch on Mongo auditing (it would clash with an app that already does). Enable it in your app and use `HighkeenAuditor` so documents record users the same way as JPA:
+
+```java
+// blocking (commons-dao-mongo-db)
+@Configuration
+@EnableMongoAuditing(auditorAwareRef = "highkeenAuditorAware")
+class MongoAuditConfig {
+    @Bean AuditorAware<String> highkeenAuditorAware() { return HighkeenAuditor.auditorAware(); }
+}
+
+// reactive (commons-dao-mongo-db-reactive)
+@Configuration
+@EnableReactiveMongoAuditing(auditorAwareRef = "highkeenMongoAuditorAware")
+class ReactiveMongoAuditConfig {
+    @Bean ReactiveAuditorAware<String> highkeenMongoAuditorAware() { return HighkeenAuditor.reactiveAuditorAware(); }
+}
+```
+
+Name the bean in `auditorAwareRef`: if the app also uses `commons-dao-rdbms-reactive`, there are two `ReactiveAuditorAware` beans.
 
 ### commons-dao-mongo-db (blocking)
 
@@ -278,6 +321,8 @@ Package `com.highkeen.commons.dao.elasticsearch`. Reactive.
 | `AbstractBaseDocumentRepositoryCustomImpl<T, ID>` | Implementation over `ReactiveElasticsearchOperations` |
 
 Usage mirrors the reactive Mongo example (`XxxRepositoryCustomImpl extends AbstractBaseDocumentRepositoryCustomImpl<Doc, String>`).
+
+To fill the audit fields, enable auditing in your app the same way: `@EnableReactiveElasticsearchAuditing(auditorAwareRef = "highkeenEsAuditorAware")` with a `ReactiveAuditorAware<String>` bean returning `HighkeenAuditor.reactiveAuditorAware()`.
 
 ---
 

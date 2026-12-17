@@ -255,7 +255,7 @@ sheets.forEach(p -> log.info("found {} at {}", p.getValue(), p.getKey()));
 
 ## `AuditUtil`
 
-Inheritable thread-local holder for audit context, read by the JPA `AuditListener` (see [DAO](dao.md#commons-dao-jpa)).
+Per-thread holder for audit context in blocking code. You rarely set it: Axon event handlers get the command sender automatically, and in a servlet request the DAO modules read the logged-in user from Spring Security (see [`HighkeenAuditor`](dao.md#who-is-recorded--highkeenauditor)). Set it in jobs with no logged-in user, and call `clear()` in a `finally` block because pooled threads are reused.
 
 | Method | |
 |---|---|
@@ -263,11 +263,16 @@ Inheritable thread-local holder for audit context, read by the JPA `AuditListene
 | `setProcName(String)` / `getProcName()` | Process name written to `row_last_mod_proc_name`. |
 | `setCurrentLanguage(String)` / `getCurrentLanguage()` | |
 | `setUserActivity(Object)` / `getUserActivity()` | Free-form activity object. |
+| `clear()` | Removes every value from the current thread. |
 
 ```java
-AuditUtil.setCurrentUserId(currentUser.getUserName());
+AuditUtil.setCurrentUserId("MEMBER_UPLOAD_JOB");
 AuditUtil.setProcName("MEMBER_UPLOAD");
-memberRepository.save(member);   // audit columns filled automatically
+try {
+    memberRepository.save(member);   // audit columns filled automatically
+} finally {
+    AuditUtil.clear();
+}
 ```
 
 > Thread-locals don't follow Reactor thread hops — don't rely on `AuditUtil` in WebFlux code.

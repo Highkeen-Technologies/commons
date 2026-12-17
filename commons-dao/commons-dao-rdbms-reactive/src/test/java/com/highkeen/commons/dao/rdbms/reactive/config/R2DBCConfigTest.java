@@ -11,13 +11,13 @@ class R2DBCConfigTest {
 	@Test
 	void auditorIsTheAuthenticatedUser() {
 		var auth = new TestingAuthenticationToken("asha", null, "MEMBER");
-		StepVerifier.create(R2DBCConfig.currentAuditor()
+		StepVerifier.create(new R2DBCConfig().highkeenReactiveAuditorAware().getCurrentAuditor()
 				.contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth)))
 				.expectNext("asha").verifyComplete();
 	}
 
 	@Test
 	void auditorFallsBackWithoutAuthentication() {
-		StepVerifier.create(R2DBCConfig.currentAuditor()).expectNext(R2DBCConfig.UNKNOWN_AUDITOR).verifyComplete();
+		StepVerifier.create(new R2DBCConfig().highkeenReactiveAuditorAware().getCurrentAuditor()).expectNext(R2DBCConfig.UNKNOWN_AUDITOR).verifyComplete();
 	}
 }

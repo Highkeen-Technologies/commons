@@ -4,6 +4,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Component;
 
+import com.highkeen.commons.dao.domain.audit.HighkeenAuditor;
 import com.highkeen.commons.dao.jpa.domain.AbstractBaseEntity;
 import com.highkeen.commons.util.AuditUtil;
 import com.highkeen.commons.util.DateUtil;
@@ -14,7 +15,9 @@ import jakarta.persistence.PreUpdate;
 
 
 /**
- * The Class AuditListener.
+ * Fills the audit columns of {@link AbstractBaseEntity} on insert and update. The user comes from
+ * {@link HighkeenAuditor#current()}: {@code AuditUtil} (Axon event handlers, batch jobs), then the logged-in user,
+ * then {@code "NA"}. The process name comes from {@code AuditUtil.getProcName()}, default {@code "Manual"}.
  *
  * @author SAMIK ROY
  */
@@ -37,8 +40,9 @@ public class AuditListener {
 				Optional.ofNullable(AuditUtil.getProcName())
 				.orElse("Manual"));
 		
-		baseEntity.setRowCreatedBy(Optional.ofNullable(AuditUtil.getCurrentUserId()).orElse("NA"));
-		baseEntity.setRowLastUpdatedBy(Optional.ofNullable(AuditUtil.getCurrentUserId()).orElse("NA"));
+		String auditor = HighkeenAuditor.current();
+		baseEntity.setRowCreatedBy(auditor);
+		baseEntity.setRowLastUpdatedBy(auditor);
 
 	}
 	
@@ -52,7 +56,7 @@ public class AuditListener {
 				Optional.ofNullable(AuditUtil.getProcName())
 				.orElse("Manual"));
 		
-		baseEntity.setRowLastUpdatedBy(Optional.ofNullable(AuditUtil.getCurrentUserId()).orElse("NA"));
+		baseEntity.setRowLastUpdatedBy(HighkeenAuditor.current());
 
 	}
 	
