@@ -1,6 +1,6 @@
 # File storage & processing
 
-**Module:** `commons-file-storage-processor` (depends on `commons-exception`; Apache POI, OpenCSV, Reactor)
+**Module:** `commons-file-storage-processor` (depends on `commons-exception`; Apache POI, OpenCSV, Reactor; optionally the AWS SDK v2 for S3)
 
 ```xml
 <dependency>
@@ -14,7 +14,7 @@ Package root: `com.highkeen.commons.file.storage`
 
 | Area | Classes |
 |---|---|
-| Storage | `FileStorage`, `FileStorageProvider`, `FileSystemStorageImpl`, `FileStorageProviderConfig` |
+| Storage | `FileStorage`, `FileStorageProvider`, `FileSystemStorageImpl`, `S3StorageImpl`, `FileStorageProviderConfig` |
 | Parsing (file → `Flux<Map>`) | `FileParser`, `CsvParserImpl`, `ExcelParserImpl` |
 | Writing (`Flux<Map>` → file) | `FileWriter`, `CsvWriterImpl`, `ExcelFileWriterImpl` |
 | Helpers | `InputStreamUtils` |
@@ -29,22 +29,83 @@ Parsers and writers are **back-pressure aware**: rows are read/written one at a 
 
 | Property | Required | Description |
 |---|---|---|
-| `provider` | yes | `FILESYSTEM` (the only provider so far) |
-| `uri` | yes | Base directory |
+| `provider` | yes | `FILESYSTEM` or `S3` |
+| `uri` | `FILESYSTEM` | Base directory |
+| `s3.bucket` | `S3` | Bucket name |
+| `s3.prefix` | no | Key prefix, e.g. the service name. Files are stored under `prefix/directory/fileName`. |
+| `s3.region` | no | AWS region, e.g. `ap-south-1`. Default: the AWS region lookup (`AWS_REGION`, profile, instance metadata). |
+| `s3.endpoint` | no | Endpoint of an S3-compatible store such as MinIO or LocalStack. Leave empty for AWS. |
+| `s3.path-style-access` | no | `true` for `endpoint/bucket/key` URLs; usually needed with `s3.endpoint`. Default `false`. |
 
 ```yaml
+# Local disk
 com.highkeen.commons.file.storage:
   provider: FILESYSTEM
   uri: /var/data/highkeen
 ```
 
+```yaml
+# AWS S3
+com.highkeen.commons.file.storage:
+  provider: S3
+  s3:
+    bucket: highkeen-documents
+    prefix: member-service
+    region: ap-south-1
+```
+
+### S3
+
+S3 needs the AWS SDK, which the library declares as optional, so add it to the service:
+
+```xml
+<dependency>
+    <groupId>software.amazon.awssdk</groupId>
+    <artifactId>s3</artifactId>
+    <version>2.61.2</version>   <!-- or import software.amazon.awssdk:bom -->
+</dependency>
+```
+
+**Credentials** come from the AWS default credentials chain, never from these properties: an IAM role (EKS/ECS/EC2) in production, `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` environment variables, or `~/.aws` profiles locally. The role needs `s3:PutObject`, `s3:GetObject` and `s3:AbortMultipartUpload` on `arn:aws:s3:::<bucket>/<prefix>/*`.
+
+How the `FileStorage` methods behave on S3:
+
+- **`write` / `createOutputStream`** stream the content in 8 MiB parts (multipart upload), so files of any size work without knowing the length up front and memory use stays at one part. Files up to 8 MiB are sent in one request. If the input fails during `write`, the upload is aborted and nothing is stored. The content type is guessed from the file name (`members.csv` → `text/csv`).
+- **`read` / `readAsInputStream`** stream the object. A missing key gives `HighkeenDataNotFoundException` (HTTP 404). `read` runs the blocking SDK call on `boundedElastic`, so it is safe to return from a WebFlux endpoint.
+- **`create`** does nothing except check the name: S3 has no directories, and `write` doesn't need one.
+- Names are checked as on the file system: `..` is rejected, so one service can't reach another service's prefix.
+
+Add a lifecycle rule "delete incomplete multipart uploads after 1 day" to the bucket. It cleans up uploads abandoned by a crash, which `write` can't abort.
+
+To configure the client yourself (custom credentials provider, retries, a client shared with other code), skip the provider and create the storage directly. The storage won't close a client you pass in:
+
+```java
+@Bean
+FileStorage documentStorage(S3Client s3Client) {
+    return new S3StorageImpl(s3Client, "highkeen-documents", "member-service");
+}
+```
+
+**Local development with MinIO:**
+
+```yaml
+com.highkeen.commons.file.storage:
+  provider: S3
+  s3:
+    bucket: highkeen-documents
+    region: us-east-1
+    endpoint: http://localhost:9000
+    path-style-access: true
+# credentials: export AWS_ACCESS_KEY_ID=minioadmin AWS_SECRET_ACCESS_KEY=minioadmin
+```
+
 ### `FileStorageProvider`
 
-`@Component`. `FileStorage getInstance()` returns a storage for the configured provider (new instance per call).
+`@Component`. `FileStorage getInstance()` returns the storage for the configured provider. It is created on first use and shared; an S3 client created this way is closed when the application shuts down. A missing setting (no `provider`, no `uri` for `FILESYSTEM`, no `s3.bucket` for `S3`, or no AWS SDK on the classpath for `S3`) fails with an `IllegalStateException` naming the property.
 
 ### `FileStorage`
 
-All paths are relative to the base `uri`. `directoryName` may be `null`/empty or contain several levels (`uploads/2026`). A directory or file name that would point outside the base directory (such as `../../etc/passwd`) is rejected with `HighkeenException` (`ERR-10`, "Invalid file path"), so user-supplied file names are safe to pass.
+All paths are relative to the base `uri` (`FILESYSTEM`) or `s3.prefix` (`S3`). `directoryName` may be `null`/empty or contain several levels (`uploads/2026`). A directory or file name that would point outside the base directory (such as `../../etc/passwd`) is rejected with `HighkeenException` (`ERR-10`, "Invalid file path"), so user-supplied file names are safe to pass.
 
 | Method | Description |
 |---|---|
@@ -72,7 +133,7 @@ Mono<String> upload(@RequestPart("file") FilePart file) {
 }
 ```
 
-`write` creates missing directories itself; `create` is for making an empty directory up front.
+`write` creates missing directories itself; `create` is for making an empty directory up front (on S3 it only checks the name).
 
 ### Example — download a stored file (WebFlux)
 

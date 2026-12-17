@@ -58,6 +58,7 @@
 		<poi.schemas>4.1.2</poi.schemas>
 		<!-- Keep in step with the Axon version OpenDCB is built against (com.highkeen.opendcb:*-axon5.1) -->
 		<axon.version>5.1.2</axon.version>
+		<aws-sdk.version>2.61.2</aws-sdk.version>
 
 		<!-- Signing is off for everyday builds; the "release" profile turns it on. -->
 		<gpg.skip>true</gpg.skip>
@@ -100,6 +101,13 @@
 				<groupId>org.axonframework</groupId>
 				<artifactId>axon-framework-bom</artifactId>
 				<version>${axon.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>software.amazon.awssdk</groupId>
+				<artifactId>bom</artifactId>
+				<version>${aws-sdk.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>

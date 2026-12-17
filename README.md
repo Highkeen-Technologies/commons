@@ -59,7 +59,7 @@ Shared Java libraries used by Highkeen microservices: exceptions and error handl
 | `commons-api-http-client-reactive` | `HttpClientReactiveUtil` and `APIResponseAggregator` (configuration-driven API calls) | [http-client-reactive.md](docs/api/http-client-reactive.md) |
 | `commons-api-client-exception-handler-reactive` | Maps downstream HTTP error bodies back into `HighkeenException`s | [exception.md](docs/api/exception.md#reactive-client-error-mapping) |
 | `commons-rule-engine-reactive` | MVEL-based reactive rule engine with pluggable DSL keyword resolvers | [rule-engine.md](docs/api/rule-engine.md) |
-| `commons-file-storage-processor` | Reactive CSV/Excel parsers and writers, file-system storage | [file-storage.md](docs/api/file-storage.md) |
+| `commons-file-storage-processor` | Reactive CSV/Excel parsers and writers, file storage on local disk or AWS S3 | [file-storage.md](docs/api/file-storage.md) |
 
 ---
 
@@ -210,7 +210,7 @@ com:
           password: ${KEYCLOAK_ADMIN_PASSWORD}
       file:
         storage:
-          provider: FILESYSTEM              # the only provider so far
+          provider: FILESYSTEM              # or S3 (s3.bucket, s3.prefix, s3.region; needs software.amazon.awssdk:s3)
           uri: /var/data/uploads
 ```
 

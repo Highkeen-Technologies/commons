@@ -84,5 +84,11 @@
 			<artifactId>reactor-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- optional: only needed for provider S3; applications using S3 add it themselves -->
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>s3</artifactId>
+			<optional>true</optional>
+		</dependency>
 	</dependencies>
 </project>
