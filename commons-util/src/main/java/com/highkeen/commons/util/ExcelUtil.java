@@ -40,7 +40,7 @@ public class ExcelUtil {
 			else {
 				throw new IllegalArgumentException("invalid file "+fileName);
 			}
-			Sheet sheet = StringUtils.isEmpty(sheetName) ? wb.getSheetAt(0) : wb.getSheet(sheetName);
+			Sheet sheet = !StringUtils.hasLength(sheetName) ? wb.getSheetAt(0) : wb.getSheet(sheetName);
 			if (sheet == null) {
 				throw new IllegalArgumentException("Sheet '" + sheetName + "' not found in " + fileName);
 			}

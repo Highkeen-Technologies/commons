@@ -315,6 +315,10 @@ com.highkeen.commons.security.keycloak:
   password: ${KEYCLOAK_ADMIN_PASSWORD}
 ```
 
+Built on the Keycloak Java client libraries 26.x (`keycloak-admin-client`, `keycloak-authz-client`; Jakarta REST / RESTEasy 6). These are versioned separately from the server and work with current Keycloak servers. `host` is the server root without a realm path, for example `https://auth.example.com`. For servers older than Keycloak 17, include the `/auth` context path: `https://auth.example.com/auth`.
+
+`AuthzClient` is prototype-scoped, so each injection point gets its own client. The `Keycloak` admin client is a singleton and is closed when the application context shuts down.
+
 ```java
 @Autowired Keycloak keycloak;
 

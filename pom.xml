@@ -54,8 +54,7 @@
 		<spring-cloud.version>2026.0.0</spring-cloud.version>
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
-		<poi.version>5.0.0</poi.version>
-		<poi.schemas>4.1.2</poi.schemas>
+		<poi.version>6.0.1</poi.version>
 		<!-- Keep in step with the Axon version OpenDCB is built against (com.highkeen.opendcb:*-axon5.1) -->
 		<axon.version>5.1.2</axon.version>
 		<aws-sdk.version>2.61.2</aws-sdk.version>
@@ -147,17 +146,7 @@
 				<version>${poi.version}</version>
 			</dependency>
 
-			<dependency>
-				<groupId>org.apache.poi</groupId>
-				<artifactId>poi-ooxml-schemas</artifactId>
-				<version>${poi.schemas}</version>
-			</dependency>
 
-			<dependency>
-				<groupId>org.apache.xmlbeans</groupId>
-				<artifactId>xmlbeans</artifactId>
-				<version>4.0.0</version>
-			</dependency>
 
 			<!-- internal dependency -->
 			<dependency>

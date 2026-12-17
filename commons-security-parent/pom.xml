@@ -22,7 +22,8 @@
 		<java.version>21</java.version>
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
-		<keycloak.version>11.0.2</keycloak.version>
+		<!-- Keycloak Java client libraries (versioned separately from the server; work with current servers) -->
+		<keycloak-client.version>26.0.13</keycloak-client.version>
 	</properties>
 
 	<modules>
@@ -56,17 +57,12 @@
 			<dependency>
 				<groupId>org.keycloak</groupId>
 				<artifactId>keycloak-authz-client</artifactId>
-				<version>${keycloak.version}</version>
+				<version>${keycloak-client.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.keycloak</groupId>
 				<artifactId>keycloak-admin-client</artifactId>
-				<version>${keycloak.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.keycloak</groupId>
-				<artifactId>keycloak-core</artifactId>
-				<version>${keycloak.version}</version>
+				<version>${keycloak-client.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
