@@ -169,7 +169,7 @@ Each emitted `Map` is one data row: header name → cell value, in column order.
 | `CsvParserImpl(InputStream in)` | Comma-separated |
 | `CsvParserImpl(InputStream in, char separator)` | Custom separator |
 
-The first line is the header. Values are `String`s.
+The file is read as UTF-8 and the first line is the header. Values are `String`s, keyed by header in column order. Rows are read on demand, and the stream is closed when the `Flux` completes, fails or is cancelled. Blank lines are skipped and an empty file gives no rows. A row with a different number of values than the header, or a read error, fails the `Flux` with an `IOException`.
 
 ```java
 try (InputStream in = storage.readAsInputStream("uploads", "members.csv")) {
@@ -227,7 +227,7 @@ Nothing is written until you subscribe to `write()`. The `OutputStream` is close
 | `CsvWriterImpl(List<String> headers, Flux<Map<String,Object>> data, OutputStream out)` | `,` separator, no quoting |
 | `CsvWriterImpl(List<String> headers, Flux<Map<String,Object>> data, int buffer, OutputStream out, boolean noQuoteCharacter, char separator)` | Flushes every `buffer` rows |
 
-Values are written with `toString()`; missing keys become empty cells.
+The file is written as UTF-8. Values are written with `toString()`; missing keys become empty cells. If `data` fails, the file is closed and `write()` fails with the same error; cancelling `write()` cancels `data`.
 
 ```java
 Flux<Map<String, Object>> rows = memberRepository.findAll()

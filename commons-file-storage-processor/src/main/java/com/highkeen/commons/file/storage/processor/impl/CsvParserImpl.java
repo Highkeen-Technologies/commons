@@ -4,24 +4,30 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import com.highkeen.commons.file.storage.processor.FileParser;
 import com.opencsv.CSVParserBuilder;
-import com.opencsv.CSVReaderHeaderAware;
-import com.opencsv.CSVReaderHeaderAwareBuilder;
+import com.opencsv.CSVReader;
+import com.opencsv.CSVReaderBuilder;
 import com.opencsv.exceptions.CsvValidationException;
 
-import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
-import reactor.core.publisher.FluxSink;
+import reactor.core.publisher.SynchronousSink;
 
-@Slf4j
+/**
+ * Reads a CSV file (UTF-8) as one {@code Map} per data row: header name to cell value, in column order. The first
+ * line is the header. Rows are read on demand and the reader is closed when the {@code Flux} completes, fails or is
+ * cancelled. An empty input gives no rows; blank lines are skipped. A row with a different number of columns than
+ * the header, or a read error, fails the {@code Flux} with an {@link IOException}.
+ */
 public class CsvParserImpl implements FileParser {
 
-	private InputStream inputStream;
-	private char separator = ',';
+	private final InputStream inputStream;
+	private final char separator;
 
 	public CsvParserImpl(InputStream inputStream, char separator) {
 		this.inputStream = inputStream;
@@ -29,59 +35,75 @@ public class CsvParserImpl implements FileParser {
 	}
 
 	public CsvParserImpl(InputStream inputStream) {
-		this.inputStream = inputStream;
+		this(inputStream, ',');
 	}
-
-	
 
 	@Override
 	public Flux<Map<String, Object>> parse() {
-		return Flux.create(this::csvParse);
+		return Flux.generate(this::open, this::next, CsvParserImpl::closeQuietly);
 	}
 
-	@SuppressWarnings({ "rawtypes", "unchecked" })
-	public void csvParse(FluxSink<Map<String, Object>> sink) {
-		Reader readerTemp = null;
+	private State open() {
+		// verifyReader(false): read errors are thrown instead of being taken as end of file
+		CSVReader reader = new CSVReaderBuilder(
+				new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8)))
+				.withCSVParser(new CSVParserBuilder().withSeparator(separator).build())
+				.withVerifyReader(false)
+				.build();
+		return new State(reader);
+	}
+
+	private State next(State state, SynchronousSink<Map<String, Object>> sink) {
 		try {
-			 Reader reader = new BufferedReader(new InputStreamReader(this.inputStream));
-			 readerTemp=reader;
-			CSVParserBuilder parser = new CSVParserBuilder().withSeparator(this.separator);
-			CSVReaderHeaderAware csvReader = (CSVReaderHeaderAware) new CSVReaderHeaderAwareBuilder(reader).withCSVParser(parser.build()).build();
-				
-				sink.onRequest(count->{
-					
-					while(count-- > 0) {
-						try {
-							Map<String, String> data = csvReader.readMap();
-							if(data ==null) {
-								log.info("complete");
-								sink.complete();
-								try {
-									reader.close();
-								} catch (Exception e) {
-								}
-								break;
-							}
-							else {
-								sink.next(((Map)data));
-							}
-							
-						} catch (CsvValidationException | IOException e) {
-							sink.error(e);
-						}
-						
-					}
-				});
-		} catch (Exception e2) {
-			if(readerTemp !=null) {
-				try {
-					readerTemp.close();
-				} catch (IOException e) {}
+			if (state.header == null) {
+				state.header = readNonBlank(state.reader);
+				if (state.header == null) {
+					sink.complete();
+					return state;
+				}
 			}
-			sink.error(e2);
-			sink.complete();
+			String[] values = readNonBlank(state.reader);
+			if (values == null) {
+				sink.complete();
+				return state;
+			}
+			if (values.length != state.header.length) {
+				throw new IOException(String.format("Line %d has %d values but the header has %d columns",
+						state.reader.getLinesRead(), values.length, state.header.length));
+			}
+			Map<String, Object> row = new LinkedHashMap<>();
+			for (int i = 0; i < values.length; i++) {
+				row.put(state.header[i], values[i]);
+			}
+			sink.next(row);
+		} catch (IOException | CsvValidationException | UncheckedIOException e) {
+			sink.error(e instanceof UncheckedIOException u ? u.getCause() : e);
 		}
-		
+		return state;
 	}
 
+	private static String[] readNonBlank(CSVReader reader) throws IOException, CsvValidationException {
+		String[] values;
+		do {
+			values = reader.readNext();
+		} while (values != null && values.length == 1 && values[0].isEmpty());
+		return values;
+	}
+
+	private static void closeQuietly(State state) {
+		try {
+			state.reader.close();
+		} catch (IOException e) {
+			// nothing more to do: the Flux has already ended
+		}
+	}
+
+	private static final class State {
+		private final CSVReader reader;
+		private String[] header;
+
+		private State(CSVReader reader) {
+			this.reader = reader;
+		}
+	}
 }

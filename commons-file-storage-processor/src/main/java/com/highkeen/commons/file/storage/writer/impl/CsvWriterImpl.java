@@ -3,6 +3,7 @@ package com.highkeen.commons.file.storage.writer.impl;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -48,7 +49,7 @@ public class CsvWriterImpl implements FileWriter {
 	public void csvWrite(MonoSink<Void> sink) {
 		CSVWriter csvWriter = null;
 		try {
-			OutputStreamWriter writer = new OutputStreamWriter(outputStream);
+			OutputStreamWriter writer = new OutputStreamWriter(outputStream, StandardCharsets.UTF_8);
 			csvWriter = new CSVWriter(writer, separator,
 					noQuoteCharacter ? CSVWriter.NO_QUOTE_CHARACTER : CSVWriter.DEFAULT_QUOTE_CHARACTER,
 					ICSVWriter.NO_ESCAPE_CHARACTER, ICSVWriter.DEFAULT_LINE_END);
@@ -65,7 +66,10 @@ public class CsvWriterImpl implements FileWriter {
 
 			return;
 		}
-		this.data.subscribe(new BackpressureReadySubscriber(csvWriter, sink));
+		BackpressureReadySubscriber subscriber = new BackpressureReadySubscriber(csvWriter, sink);
+		// stop reading the data if the caller cancels the write
+		sink.onCancel(subscriber);
+		this.data.subscribe(subscriber);
 
 	}
 
@@ -112,6 +116,25 @@ public class CsvWriterImpl implements FileWriter {
 				}
 			}
 			request(1);
+		}
+
+		@Override
+		protected void hookOnError(Throwable throwable) {
+			try {
+				csvWriter.close();
+			} catch (IOException e) {
+				throwable.addSuppressed(e);
+			}
+			sink.error(throwable);
+		}
+
+		@Override
+		protected void hookOnCancel() {
+			try {
+				csvWriter.close();
+			} catch (IOException e) {
+				// cancelled: nobody is waiting for the result
+			}
 		}
 
 		@Override
