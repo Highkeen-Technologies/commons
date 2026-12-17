@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 
 @Configuration
-public class JacsonConfiguration {
+public class JacksonConfiguration {
 
 	@Autowired
 	public void registerPageDeserializer(ObjectMapper objectMapper) {

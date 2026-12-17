@@ -15,7 +15,7 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClient.RequestBodySpec;
 import org.springframework.web.reactive.function.client.WebClient.RequestHeadersSpec;
 
-import com.highkeen.commons.api.exception.handler.reactive.ReactiveAPiExceptionHelper;
+import com.highkeen.commons.api.exception.handler.reactive.ReactiveApiExceptionHelper;
 import com.highkeen.commons.http.client.reactive.constant.ResponseType;
 import com.highkeen.commons.http.client.reactive.vo.ApiConfigurationVO;
 import com.highkeen.commons.http.client.reactive.vo.PathVariableVO;
@@ -77,7 +77,7 @@ public class HttpClientReactiveUtil {
 
 	private static Map<String, Object> pathVariables(ApiConfigurationVO apiConfigurationVO) {
 		Map<String, Object> values = new HashMap<>();
-		for (PathVariableVO pathVariable : Optional.ofNullable(apiConfigurationVO.getPathVaraibles())
+		for (PathVariableVO pathVariable : Optional.ofNullable(apiConfigurationVO.getPathVariables())
 				.orElse(List.of())) {
 			if (pathVariable.getValue() == null) {
 				throw new IllegalArgumentException(
@@ -93,7 +93,7 @@ public class HttpClientReactiveUtil {
 		if (response == null || response.getType() == null) {
 			throw new IllegalArgumentException("ApiConfigurationVO.response.type is required");
 		}
-		var retrieved = spec.retrieve().onStatus(HttpStatusCode::isError, ReactiveAPiExceptionHelper::errorDeligator);
+		var retrieved = spec.retrieve().onStatus(HttpStatusCode::isError, ReactiveApiExceptionHelper::errorDelegator);
 		Optional<String> path = Optional.ofNullable(response.getPath()).flatMap(p -> p);
 
 		switch (ResponseType.valueOf(response.getType())) {

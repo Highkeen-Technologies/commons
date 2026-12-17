@@ -21,11 +21,11 @@ import reactor.core.publisher.FluxSink;
 public class CsvParserImpl implements FileParser {
 
 	private InputStream inputStream;
-	private char sepeartor = ',';
+	private char separator = ',';
 
-	public CsvParserImpl(InputStream inputStream, char sepeartor) {
+	public CsvParserImpl(InputStream inputStream, char separator) {
 		this.inputStream = inputStream;
-		this.sepeartor = sepeartor;
+		this.separator = separator;
 	}
 
 	public CsvParserImpl(InputStream inputStream) {
@@ -45,7 +45,7 @@ public class CsvParserImpl implements FileParser {
 		try {
 			 Reader reader = new BufferedReader(new InputStreamReader(this.inputStream));
 			 readerTemp=reader;
-			CSVParserBuilder parser = new CSVParserBuilder().withSeparator(this.sepeartor);
+			CSVParserBuilder parser = new CSVParserBuilder().withSeparator(this.separator);
 			CSVReaderHeaderAware csvReader = (CSVReaderHeaderAware) new CSVReaderHeaderAwareBuilder(reader).withCSVParser(parser.build()).build();
 				
 				sink.onRequest(count->{

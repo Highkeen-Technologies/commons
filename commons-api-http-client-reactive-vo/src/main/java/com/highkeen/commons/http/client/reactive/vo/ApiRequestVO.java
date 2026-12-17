@@ -14,5 +14,5 @@ public class ApiRequestVO{
 	
 	private String apiId;
 	private Map<String, List<Object>> queryParameters;
-	private Map<String,Object> pathVaraibles;
+	private Map<String,Object> pathVariables;
 }

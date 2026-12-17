@@ -104,7 +104,7 @@ class HttpClientReactiveUtilTest {
 	@Test
 	void encodesPathVariablesAndSkipsNullOptionalQueryParameters() {
 		var config = ApiConfigurationVO.builder().url(baseUrl + "/plans/type/{type}")
-				.pathVaraibles(List.of(PathVariableVO.builder().urlPlaceholder("type").value("A&B 1").build()))
+				.pathVariables(List.of(PathVariableVO.builder().urlPlaceholder("type").value("A&B 1").build()))
 				.queryParameters(List.of(
 						QueryParameterVO.builder().urlPlaceholder("status").value(List.of("ACTIVE", "DRAFT")).build(),
 						QueryParameterVO.builder().urlPlaceholder("size").build()))
@@ -119,7 +119,7 @@ class HttpClientReactiveUtilTest {
 	@Test
 	void missingValuesAreClearErrors() {
 		var pathConfig = ApiConfigurationVO.builder().url(baseUrl + "/plans/{id}")
-				.pathVaraibles(List.of(PathVariableVO.builder().urlPlaceholder("id").build())).response(object(null))
+				.pathVariables(List.of(PathVariableVO.builder().urlPlaceholder("id").build())).response(object(null))
 				.build();
 		assertThatThrownBy(() -> client.execute(pathConfig)).isInstanceOf(IllegalArgumentException.class)
 				.hasMessageContaining("path variable 'id'");

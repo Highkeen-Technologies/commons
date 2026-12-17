@@ -15,7 +15,7 @@ import reactor.core.publisher.Mono;
  * {@link ReactiveIdentity#asSystem(Mono)}), otherwise relays the caller's bearer token.
  */
 @AllArgsConstructor
-public class DelegeteFilterFunction implements ExchangeFilterFunction {
+public class DelegateFilterFunction implements ExchangeFilterFunction {
 
 	private ExchangeFilterFunction tokenExchangeFunction;
 	private ExchangeFilterFunction serverBearerExchangeFilterFunction;

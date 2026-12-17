@@ -79,7 +79,7 @@ Two-letter prefixes for entity codes (`com.highkeen.commons.generator.constant.C
 
 See the source for the full list (≈50 constants).
 
-> Several prefixes are shared: `PR` (`PROSPECT`, `PARAMETER`), `CT` (`CLIENT_TYPE`, `CARD_TYPE`), `ST` (`STATE`, `SERVICE_TYPE`), `PD` (`PRODUCT`, `PARAMETER_DATA_TYPE`), `MC` (`MODE_OF_COMUNICATION`, `MEMBER_CONFIG_CONFIGURATION`). Don't rely on the prefix alone to identify the entity type.
+> Several prefixes are shared: `PR` (`PROSPECT`, `PARAMETER`), `CT` (`CLIENT_TYPE`, `CARD_TYPE`), `ST` (`STATE`, `SERVICE_TYPE`), `PD` (`PRODUCT`, `PARAMETER_DATA_TYPE`), `MC` (`MODE_OF_COMMUNICATION`, `MEMBER_CONFIG_CONFIGURATION`). Don't rely on the prefix alone to identify the entity type.
 
 ### `CommonConstant`
 

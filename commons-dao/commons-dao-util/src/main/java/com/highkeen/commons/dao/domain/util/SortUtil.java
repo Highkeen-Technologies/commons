@@ -12,7 +12,7 @@ public abstract class SortUtil {
 		asc,dsc;
 	}
 	
-	public static  Order buidOrder(String field) {
+	public static  Order buildOrder(String field) {
 		
 		String[] tokens=field.split(" ");
 		String fieldName=tokens[0];
@@ -24,9 +24,9 @@ public abstract class SortUtil {
 	
 	
 	
-	public static Sort buidSort(List<String> fields) {
+	public static Sort buildSort(List<String> fields) {
 		return Sort.by(fields.stream()
-				.map(SortUtil::buidOrder).collect(Collectors.toList()));
+				.map(SortUtil::buildOrder).collect(Collectors.toList()));
 		
 	}
 

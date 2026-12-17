@@ -42,7 +42,7 @@ class FileSystemStorageImplTest {
 		StepVerifier.create(storage.create("reports/2026")).verifyComplete();
 		assertThat(base.resolve("reports/2026")).isDirectory();
 
-		try (OutputStream out = storage.createOuputStream("exports", "b.csv")) {
+		try (OutputStream out = storage.createOutputStream("exports", "b.csv")) {
 			out.write('x');
 		}
 		assertThat(Files.readString(base.resolve("exports/b.csv"))).isEqualTo("x");

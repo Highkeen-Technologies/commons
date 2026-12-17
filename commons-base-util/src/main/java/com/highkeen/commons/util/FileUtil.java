@@ -11,14 +11,14 @@ import java.util.stream.Stream;
 
 public class FileUtil {
 
-	public static List<Pair<String, String>> getFilesRecursively(String root, String... fileExtentions)
+	public static List<Pair<String, String>> getFilesRecursively(String root, String... fileExtensions)
 			throws IOException {
 		List<Pair<String, String>> list = new ArrayList<>();
 		try (Stream<Path> paths = Files.walk(Paths.get(root))) {
 			Stream<Path> p = paths.filter(Files::isRegularFile);
 
-			if (fileExtentions != null && fileExtentions.length > 0) {
-				p = p.filter(f -> hasExtentionAny(f.getFileName().toString(), fileExtentions));
+			if (fileExtensions != null && fileExtensions.length > 0) {
+				p = p.filter(f -> hasExtensionAny(f.getFileName().toString(), fileExtensions));
 			}
 
 			p.map(f -> Pair.of(f.toAbsolutePath().toString(), f.getFileName().toString())).forEach(list::add);
@@ -28,8 +28,8 @@ public class FileUtil {
 		return list;
 	}
 
-	public static boolean hasExtentionAny(String fileName, String[] extensions) {
-		return Arrays.asList(extensions).stream().anyMatch(extenstion -> fileName.endsWith(extenstion));
+	public static boolean hasExtensionAny(String fileName, String[] extensions) {
+		return Arrays.asList(extensions).stream().anyMatch(extension -> fileName.endsWith(extension));
 	}
 
 }

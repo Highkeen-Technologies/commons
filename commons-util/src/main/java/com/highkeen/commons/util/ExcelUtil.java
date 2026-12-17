@@ -29,12 +29,12 @@ public class ExcelUtil {
 			
 			
 			String fileName=file.getName();
-			String extention=fileName.substring(fileName.lastIndexOf(".")+1);
+			String extension=fileName.substring(fileName.lastIndexOf(".")+1);
 			
-			if("xlsx".equalsIgnoreCase(extention)) {
+			if("xlsx".equalsIgnoreCase(extension)) {
 				wb = new XSSFWorkbook(excelFile);
 			}
-			else if("xls".equalsIgnoreCase(extention)) {
+			else if("xls".equalsIgnoreCase(extension)) {
 				wb = new HSSFWorkbook(excelFile);
 			}
 			else {

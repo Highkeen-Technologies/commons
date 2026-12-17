@@ -276,7 +276,7 @@ class MemberGateway {
         return webClient.get()
                 .uri("http://member-service/api/v1/members/{id}", id)
                 .retrieve()
-                .onStatus(HttpStatusCode::isError, ReactiveAPiExceptionHelper::errorDeligator)
+                .onStatus(HttpStatusCode::isError, ReactiveApiExceptionHelper::errorDelegator)
                 .bodyToMono(MemberDto.class);
     }
 }
@@ -292,13 +292,13 @@ Flux<ClaimDto> claims  = ReactiveIdentity.asSystem(claimGateway.findOpen());
 
 When the Reactor context has no identity, the filter falls back to `HighkeenSecurityContext`, then to `USER`.
 
-`DelegeteFilterFunction` is the filter that switches between the two strategies; reuse it if you build your own `WebClient`.
+`DelegateFilterFunction` is the filter that switches between the two strategies; reuse it if you build your own `WebClient`.
 
 ---
 
 ## commons-security-keycloak
 
-`KeyclockConfiguration` creates Keycloak beans from `KeyCloakSettings` (`com.highkeen.commons.security.keycloak.*`):
+`KeycloakConfiguration` creates Keycloak beans from `KeyCloakSettings` (`com.highkeen.commons.security.keycloak.*`):
 
 | Bean | Description |
 |---|---|

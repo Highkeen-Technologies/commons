@@ -33,7 +33,7 @@ Bind paging query parameters in controllers. Bean-validated.
 Mono<Page<PlanDto>> list(@Valid PageRequest req) {
     Pageable pageable = org.springframework.data.domain.PageRequest.of(
             req.getPage(), req.getSize(),
-            req.getSort() == null ? Sort.unsorted() : SortUtil.buidSort(req.getSort()));
+            req.getSort() == null ? Sort.unsorted() : SortUtil.buildSort(req.getSort()));
     return planService.list(pageable, req.getActive());
 }
 ```
@@ -89,7 +89,7 @@ AddressDto address = AddressDto.builder()
 
 | Field | Notes |
 |---|---|
-| `templeteId` | Template code |
+| `templateId` | Template code |
 | `language` | e.g. `en` |
 | `recipientEmails` | `String[]` |
 | `mailSubject`, `mailSubjectArgs` | Subject or subject-template arguments |
@@ -104,7 +104,7 @@ Created with `EmailAttachment.create(fileName, contentType, file)`.
 
 ```java
 SendMailRequestDto mail = SendMailRequestDto.builder()
-        .templeteId("POLICY_ISSUED")
+        .templateId("POLICY_ISSUED")
         .language("en")
         .recipientEmails(new String[] { member.getEmail() })
         .mailBodyArgMap(Map.of("policyNo", policy.getNumber()))
@@ -121,7 +121,7 @@ REST-facing versions of the [HTTP client](http-client-reactive.md) value objects
 
 | DTO | Fields |
 |---|---|
-| `ApiConfigurationDto` | `url`, `alias`, `pathVaraibles`, `queryParameters`, `response` |
+| `ApiConfigurationDto` | `url`, `alias`, `pathVariables`, `queryParameters`, `response` |
 | `PathVariableDto` | `urlPlaceholder`, `alias`, `info` |
 | `QueryParameterDto` | `urlPlaceholder`, `alias`, `info`, `required` |
 | `ResponseDto` | `type`, `properties`, `path`, `responseType` |
@@ -201,7 +201,7 @@ Serialized with a `type` discriminator:
 | `ProcessRequestDataSourceType` | `.constant` | `JSON`, `FILE` |
 | `AddressType` | `.constant` | `PERMANENT_ADDRESS`, `CURRENT_ADDRESS` |
 | `ApprovalStatus` | `.constant` | `PENDING`, `REJECTED`, `ACCEPTED` |
-| `FinalDecission` | `.constant` | `APPROVED`, `REJECTED` |
+| `FinalDecision` | `.constant` | `APPROVED`, `REJECTED` |
 | `ClientType` | `.constant` | `RETAIL`, `GROUP` |
 | `ContactType` | `.constant` | `PRIMARY`, `ALTERNATE` |
 | `EndorsementAction` | `.constant` | `ADDITION`, `CATEGORY_CHANGE`, `UPDATE_BASIC_DETAILS`, `CHANGE_IN_DOB`, `CHANGE_IN_RELATIONSHIP`, `CHANGE_IN_GENDER`, `DELETION` |

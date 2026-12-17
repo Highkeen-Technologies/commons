@@ -43,7 +43,7 @@ Package `com.highkeen.commons.http.client.reactive.vo`. All use Lombok `@SuperBu
 |---|---|---|
 | `url` | `String` | Absolute URL with `{placeholder}` path variables, e.g. `http://plan-service/api/v1/plans/{planType}` |
 | `alias` | `String` | Display name |
-| `pathVaraibles` | `List<PathVariableVO>` | Note the spelling |
+| `pathVariables` | `List<PathVariableVO>` | Values for the `{placeholder}`s in `url` |
 | `queryParameters` | `List<QueryParameterVO>` | |
 | `response` | `ResponseVO` | How to read the response. **Required.** |
 | `httpMethod` | `String` | `GET` (default), `POST`, `PUT`, `PATCH` |
@@ -82,7 +82,7 @@ Package `com.highkeen.commons.http.client.reactive.vo`. All use Lombok `@SuperBu
 
 | `type` | `path` | Result of `execute` | Error mapping |
 |---|---|---|---|
-| `OBJECT` / `COMPLEX_COLLECTION` | empty | `Mono<Map<String,Object>>` — the JSON object | 4xx/5xx → `HighkeenException` via [`ReactiveAPiExceptionHelper`](exception.md#reactive-client-error-mapping) |
+| `OBJECT` / `COMPLEX_COLLECTION` | empty | `Mono<Map<String,Object>>` — the JSON object | 4xx/5xx → `HighkeenException` via [`ReactiveApiExceptionHelper`](exception.md#reactive-client-error-mapping) |
 | `OBJECT` / `COMPLEX_COLLECTION` | present | `Mono<Object>` — value at `path` | same |
 | `SIMPLE_COLLECTION` | ignored | `Flux<?>` — the elements of a JSON array body (`["GOLD","SILVER"]` → `"GOLD"`, `"SILVER"`), typed by `responseType` | same |
 
@@ -113,7 +113,7 @@ A missing path variable or required query parameter, or a missing `response.type
 ApiConfigurationVO create = ApiConfigurationVO.builder()
         .url("http://member-service/api/v1/orgs/{orgCode}/members")
         .httpMethod("POST")
-        .pathVaraibles(List.of(PathVariableVO.builder().urlPlaceholder("orgCode").info(Optional.empty()).value(orgCode).build()))
+        .pathVariables(List.of(PathVariableVO.builder().urlPlaceholder("orgCode").info(Optional.empty()).value(orgCode).build()))
         .payload(Map.of("name", "Asha", "plan", "GOLD"))
         .response(ResponseVO.builder().type("OBJECT").path(Optional.of("id")).build())
         .build();
@@ -135,7 +135,7 @@ class PlanLookupService {
         ApiConfigurationVO api = ApiConfigurationVO.builder()
                 .url("http://plan-service/api/v1/plans/type/{planType}")
                 .alias("Plans by type")
-                .pathVaraibles(List.of(PathVariableVO.builder()
+                .pathVariables(List.of(PathVariableVO.builder()
                         .urlPlaceholder("planType")
                         .info(Optional.empty())
                         .value(planType)
@@ -162,7 +162,7 @@ class PlanLookupService {
 ```java
 ApiConfigurationVO api = ApiConfigurationVO.builder()
         .url("http://member-service/api/v1/members/{id}")
-        .pathVaraibles(List.of(PathVariableVO.builder().urlPlaceholder("id").info(Optional.empty()).value(memberId).build()))
+        .pathVariables(List.of(PathVariableVO.builder().urlPlaceholder("id").info(Optional.empty()).value(memberId).build()))
         .queryParameters(List.of())
         .response(ResponseVO.builder().type("OBJECT").responseType("STRING").path(Optional.empty()).build())
         .build();
@@ -186,7 +186,7 @@ public Mono<Map<String, Object>> getResponse(List<ApiRequestWithIdentity> reques
 | Class | Fields |
 |---|---|
 | `ApiRequestWithIdentity` (`@Builder`) | `apiId` — key in the result map; `apiConfigurationVO` — the stored template; `apiRequestVO` — runtime values |
-| `ApiRequestVO` (`@SuperBuilder`) | `apiId`; `Map<String, Object> pathVaraibles` (keyed by `urlPlaceholder`); `Map<String, List<Object>> queryParameters` (keyed by `urlPlaceholder`) |
+| `ApiRequestVO` (`@SuperBuilder`) | `apiId`; `Map<String, Object> pathVariables` (keyed by `urlPlaceholder`); `Map<String, List<Object>> queryParameters` (keyed by `urlPlaceholder`) |
 
 For each request the aggregator copies the template, fills `value` on each `PathVariableVO` / `QueryParameterVO` from `ApiRequestVO`, executes it, and puts the result under `apiId` (a `Flux` result is collected to a `List`).
 
@@ -214,7 +214,7 @@ class EnrolmentFormService {
                     .apiId("plans")
                     .apiConfigurationVO(t.getT1())               // url: http://plan-service/api/v1/orgs/{orgCode}/plans
                     .apiRequestVO(ApiRequestVO.builder()
-                        .pathVaraibles(Map.of("orgCode", orgCode))
+                        .pathVariables(Map.of("orgCode", orgCode))
                         .queryParameters(Map.of("status", List.of("ACTIVE")))
                         .build())
                     .build(),
@@ -222,7 +222,7 @@ class EnrolmentFormService {
                     .apiId("relationships")
                     .apiConfigurationVO(t.getT2())               // no path vars / query params
                     .apiRequestVO(ApiRequestVO.builder()
-                        .pathVaraibles(Map.of())
+                        .pathVariables(Map.of())
                         .queryParameters(Map.of())
                         .build())
                     .build())));

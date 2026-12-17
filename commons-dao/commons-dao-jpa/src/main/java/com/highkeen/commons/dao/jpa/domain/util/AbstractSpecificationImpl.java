@@ -24,13 +24,13 @@ import jakarta.persistence.criteria.Root;
 
 public abstract class AbstractSpecificationImpl<T extends AbstractBaseEntity<ID>,ID> implements Specification<T>{
 	
-	protected List<Criteria> filterCriterias;
+	protected List<Criteria> filterCriteria;
 	
 	
 
-	public AbstractSpecificationImpl(List<Criteria> filterCriterias) {
+	public AbstractSpecificationImpl(List<Criteria> filterCriteria) {
 		super();
-		this.filterCriterias = Optional.ofNullable(filterCriterias).orElse(Collections.emptyList());
+		this.filterCriteria = Optional.ofNullable(filterCriteria).orElse(Collections.emptyList());
 	}
 
 
@@ -42,7 +42,7 @@ public abstract class AbstractSpecificationImpl<T extends AbstractBaseEntity<ID>
 	@Override
 	public Predicate toPredicate(Root<T> root, CriteriaQuery<?> query, CriteriaBuilder criteriaBuilder) {
         
-        List<Predicate> filters = filterCriterias.stream()
+        List<Predicate> filters = filterCriteria.stream()
         .map(c-> buildCriteriaPredicate(c,root,criteriaBuilder))
        .collect(Collectors.toList());
 

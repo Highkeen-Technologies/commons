@@ -16,7 +16,7 @@ public class JsonUtil {
 	private ObjectMapper objectMapper;
 	
 	
-	public Object convertHirearchyToJSON(String  json, Class<?> clazz) {
+	public Object convertHierarchyToJSON(String  json, Class<?> clazz) {
 		String data = null;
 		try {
 			return objectMapper.readValue(json, clazz);
@@ -26,14 +26,14 @@ public class JsonUtil {
 		return data;
 	}
 	
-	public String convertHirearchyToJSON(Object object) {
-		String hirearchy = null;
+	public String convertHierarchyToJSON(Object object) {
+		String json = null;
 		try {
-			hirearchy = objectMapper.writeValueAsString(object);
+			json = objectMapper.writeValueAsString(object);
 		} catch (JsonProcessingException e) {
 			log.error("error processing json", e);
 		}
-		return hirearchy;
+		return json;
 	}
 	
 }

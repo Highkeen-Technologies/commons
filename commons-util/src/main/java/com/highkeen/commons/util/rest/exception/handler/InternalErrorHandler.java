@@ -32,7 +32,7 @@ public class InternalErrorHandler extends ResponseEntityExceptionHandler {
 			return new ResponseEntity<>(errorDetails, HttpStatus.UNAUTHORIZED);
 		}
 		LOGGER.error("unheld exception", ex);
-		errorDetails = ResponseMessage.builder().withMessage("Intrnal server error")
+		errorDetails = ResponseMessage.builder().withMessage("Internal server error")
 				.withTimestamp(DateUtil.getUtcTime()).build();
 		return new ResponseEntity<>(errorDetails, HttpStatus.INTERNAL_SERVER_ERROR);
 	}

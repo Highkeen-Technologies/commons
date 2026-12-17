@@ -1,4 +1,4 @@
-package com.highkeen.commons.parser.excepion;
+package com.highkeen.commons.parser.exception;
 
 public class ParseException extends RuntimeException {
 	public ParseException(String message) {

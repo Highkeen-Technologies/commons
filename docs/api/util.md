@@ -27,7 +27,7 @@ Package `com.highkeen.commons.util.rest.exception.handler`. All are `@Controller
 |---|---|---|
 | `HighkeenExceptionHandler` (highest precedence) | `HighkeenException` and subclasses | Status from `HttpStatusMap`; body `ResponseMessage{code, message, timestamp}` |
 | `RestExceptionHandler` (highest precedence) | `RestException` | The exception's own `ResponseEntity` |
-| `InternalErrorHandler` (lowest precedence) | Any other `Exception` | `AccessDeniedException` → 401; everything else → 500 `"Intrnal server error"` |
+| `InternalErrorHandler` (lowest precedence) | Any other `Exception` | `AccessDeniedException` → 401; everything else → 500 `"Internal server error"` |
 
 Example controller:
 
@@ -106,7 +106,7 @@ String path = fileUploadUtil.convertBase64ToFile(request.getContent(), "applicat
 
 Thread-safe counter: `new IntSerial()` / `new IntSerial(start)`, then `getNext()`.
 
-### `IEncryportDecryptor`
+### `IEncryptorDecryptor`
 
 Interface only (no implementation shipped): `encrypt`, `decrypt`, `encryptToBase64`, `decryptToBase64`, `encryptText`, `decryptText`.
 

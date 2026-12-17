@@ -15,7 +15,7 @@ public class CodePrefix {
 	public final static String GENDER="GD";
 	public final static String DOCUMENT_TYPE="DT";
 	public final static String DOCUMENT_RECEIVE_FROM="DR";
-	public final static String MODE_OF_COMUNICATION="MC";
+	public final static String MODE_OF_COMMUNICATION="MC";
 	
 	
 	public final static String CLIENT_TYPE = "CT";

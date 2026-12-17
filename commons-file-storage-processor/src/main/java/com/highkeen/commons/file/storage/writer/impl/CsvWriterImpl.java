@@ -22,21 +22,21 @@ public class CsvWriterImpl implements FileWriter {
 	private int buffer;
 	private OutputStream outputStream;
 	private boolean noQuoteCharacter;
-	private char seperator;
+	private char separator;
 
 	public CsvWriterImpl(List<String> headerNames, Flux<Map<String, Object>> data, OutputStream outputStream) {
 		this(headerNames, data, 100, outputStream, true, ',');
 	}
 
 	public CsvWriterImpl(List<String> headerNames, Flux<Map<String, Object>> data, int buffer,
-			OutputStream outputStream, boolean noQuoteCharacter, char seperator) {
+			OutputStream outputStream, boolean noQuoteCharacter, char separator) {
 
 		this.headerNames = headerNames;
 		this.data = data;
 		this.buffer = buffer;
 		this.outputStream = outputStream;
 		this.noQuoteCharacter = noQuoteCharacter;
-		this.seperator = seperator;
+		this.separator = separator;
 	}
 
 	@Override
@@ -49,7 +49,7 @@ public class CsvWriterImpl implements FileWriter {
 		CSVWriter csvWriter = null;
 		try {
 			OutputStreamWriter writer = new OutputStreamWriter(outputStream);
-			csvWriter = new CSVWriter(writer, seperator,
+			csvWriter = new CSVWriter(writer, separator,
 					noQuoteCharacter ? CSVWriter.NO_QUOTE_CHARACTER : CSVWriter.DEFAULT_QUOTE_CHARACTER,
 					ICSVWriter.NO_ESCAPE_CHARACTER, ICSVWriter.DEFAULT_LINE_END);
 			csvWriter.writeNext(headerNames.stream().toArray(String[]::new));

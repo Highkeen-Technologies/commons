@@ -31,11 +31,11 @@ public abstract class HttpStatusMap {
 	 * Status for an exception type. Subclasses inherit the status of their nearest mapped ancestor, so a custom
 	 * {@code class MemberNotFound extends HighkeenDataNotFoundException} maps to 404.
 	 *
-	 * @param classz the exception type
+	 * @param clazz the exception type
 	 * @return the mapped status; 400 when nothing in the hierarchy is mapped
 	 */
-	public static HttpStatus getStatus(Class<? extends HighkeenException> classz) {
-		for (Class<?> c = classz; c != null && HighkeenException.class.isAssignableFrom(c); c = c.getSuperclass()) {
+	public static HttpStatus getStatus(Class<? extends HighkeenException> clazz) {
+		for (Class<?> c = clazz; c != null && HighkeenException.class.isAssignableFrom(c); c = c.getSuperclass()) {
 			HttpStatus status = HTTP_STATUS_MAP.get(c);
 			if (status != null) {
 				return status;

@@ -14,7 +14,7 @@ import lombok.experimental.SuperBuilder;
 public class ApiConfigurationDto {
 	private String url;
 	private String alias;
-	private List<PathVariableDto> pathVaraibles;
+	private List<PathVariableDto> pathVariables;
 	private List<QueryParameterDto> queryParameters;
 	private ResponseDto response;
 }

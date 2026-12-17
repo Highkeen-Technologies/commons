@@ -14,7 +14,7 @@ public class ApiConfigurationVO{
 	
 	private String url;
 	private String alias;
-	private List<PathVariableVO> pathVaraibles;
+	private List<PathVariableVO> pathVariables;
 	private List<QueryParameterVO> queryParameters;
 	private ResponseVO response;
 	@Builder.Default

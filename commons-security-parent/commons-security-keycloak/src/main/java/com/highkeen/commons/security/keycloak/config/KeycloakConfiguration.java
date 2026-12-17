@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Scope;
 
 
 @Configuration
-public class KeyclockConfiguration {
+public class KeycloakConfiguration {
 
 	@Autowired
     private KeyCloakSettings keyCloakSettings;

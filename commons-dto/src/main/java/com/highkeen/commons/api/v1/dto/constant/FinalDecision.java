@@ -1,6 +1,6 @@
 package com.highkeen.commons.api.v1.dto.constant;
 
-public enum FinalDecission {
+public enum FinalDecision {
 
 	APPROVED,REJECTED
 }

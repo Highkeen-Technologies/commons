@@ -39,29 +39,29 @@ Store-agnostic query helpers. Package `com.highkeen.commons.dao.domain.util`.
 | `value` | Operand (`List` for `IN`/`NOT_IN`, lower bound for `BTWN`) |
 | `value1` | Upper bound for `BTWN` |
 
-### `CriteriasBuilder`
+### `CriteriaListBuilder`
 
 Fluent list builder.
 
 ```java
-List<Criteria> criterias = CriteriasBuilder.newInstance()
+List<Criteria> criteria = CriteriaListBuilder.newInstance()
         .add(Operator.EQ, "status", "ACTIVE")
         .add(Operator.LIKE, "name", "gold")                       // case-insensitive %gold%
         .add(Operator.IN, "planType", List.of("RETAIL", "GROUP"))
         .add(Operator.BTWN, "rowCreatedDate", fromMillis, toMillis)
         .add(Operator.NOT_NULL, "approvedBy")
-        .getFilterCriterias();
+        .getFilterCriteria();
 ```
 
 ### `SortUtil`
 
 | Method | Description |
 |---|---|
-| `static Order buidOrder(String field)` | `"name"` → asc, `"name asc"` → asc, `"name dsc"` → desc |
-| `static Sort buidSort(List<String> fields)` | Combines several orders |
+| `static Order buildOrder(String field)` | `"name"` → asc, `"name asc"` → asc, `"name dsc"` → desc |
+| `static Sort buildSort(List<String> fields)` | Combines several orders |
 
 ```java
-Sort sort = SortUtil.buidSort(List.of("planType", "rowCreatedDate dsc"));
+Sort sort = SortUtil.buildSort(List.of("planType", "rowCreatedDate dsc"));
 Pageable pageable = PageRequest.of(0, 20, sort);
 ```
 
@@ -128,15 +128,15 @@ Both are abstract only so you can bind the type; an empty subclass is enough:
 
 ```java
 public class PlanSpecification extends AbstractSpecificationForAndOperationImpl<PlanEntity, String> {
-    public PlanSpecification(List<Criteria> criterias) { super(criterias); }
+    public PlanSpecification(List<Criteria> criteria) { super(criteria); }
 }
 
 Page<PlanEntity> page = planRepository.findAll(
-        new PlanSpecification(CriteriasBuilder.newInstance()
+        new PlanSpecification(CriteriaListBuilder.newInstance()
                 .add(Operator.EQ, "active", true)
                 .add(Operator.LIKE, "name", search)
-                .getFilterCriterias()),
-        PageRequest.of(0, 20, SortUtil.buidSort(List.of("name"))));
+                .getFilterCriteria()),
+        PageRequest.of(0, 20, SortUtil.buildSort(List.of("name"))));
 ```
 
 Supported operators in JPA: `EQ`, `LIKE`, `IS_NULL`, `NOT_NULL`, `IN`, `NOT_IN`, `BTWN` (values must be `long`), `GT`, `LT` (values must be `Number`). `GTE`/`LTE` throw `IllegalArgumentException("not support yet")`. `IN`/`NOT_IN` compare values as strings.

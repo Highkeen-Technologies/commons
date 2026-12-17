@@ -143,29 +143,29 @@ throw new RestException(ResponseEntity.status(HttpStatus.UNAUTHORIZED)
 
 ## `ParseException`
 
-Package `com.highkeen.commons.parser.excepion` (note the package spelling). Simple `RuntimeException(String message)` for parser failures.
+Package `com.highkeen.commons.parser.exception`. Simple `RuntimeException(String message)` for parser failures.
 
 ---
 
 ## Reactive client error mapping
 
 **Module:** `commons-api-client-exception-handler-reactive`
-**Class:** `com.highkeen.commons.api.exception.handler.reactive.ReactiveAPiExceptionHelper`
+**Class:** `com.highkeen.commons.api.exception.handler.reactive.ReactiveApiExceptionHelper`
 
 | Method | Description |
 |---|---|
-| `static Mono<Throwable> errorDeligator(ClientResponse response)` | If the response is 4xx/5xx, reads the body as `{ "code", "message" }` and emits the matching `HighkeenException` (via `HttpStatusMap.getExceptionObject`). An empty or non-JSON error body still gives an exception, with `null` code and message. A 5xx other than 500 (e.g. 502, 503) becomes `HighkeenInternalErrorException`. For a non-error response it completes empty. |
+| `static Mono<Throwable> errorDelegator(ClientResponse response)` | If the response is 4xx/5xx, reads the body as `{ "code", "message" }` and emits the matching `HighkeenException` (via `HttpStatusMap.getExceptionObject`). An empty or non-JSON error body still gives an exception, with `null` code and message. A 5xx other than 500 (e.g. 502, 503) becomes `HighkeenInternalErrorException`. For a non-error response it completes empty. |
 
 Use it with `WebClient.retrieve().onStatus(...)` so that errors from another Highkeen service are re-thrown as the same exception type locally — and are then rendered with the same status by your own global handler.
 
 ```java
-import com.highkeen.commons.api.exception.handler.reactive.ReactiveAPiExceptionHelper;
+import com.highkeen.commons.api.exception.handler.reactive.ReactiveApiExceptionHelper;
 
 public Mono<MemberDto> getMember(String memberId) {
     return webClient.get()
             .uri("http://member-service/api/v1/members/{id}", memberId)
             .retrieve()
-            .onStatus(HttpStatusCode::isError, ReactiveAPiExceptionHelper::errorDeligator)
+            .onStatus(HttpStatusCode::isError, ReactiveApiExceptionHelper::errorDelegator)
             .bodyToMono(MemberDto.class);
 }
 // member-service returns 404 {"code":"ERR-01","message":"Member not found"}

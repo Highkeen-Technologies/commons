@@ -38,7 +38,7 @@ Shared Java libraries used by Highkeen microservices: exceptions and error handl
 | `commons-dto` | Shared DTOs and enums (`PageRequest`, `AddressDto`, `ProcessStep`, `Status`, ...) | [dto.md](docs/api/dto.md) |
 | `commons-generator` | Snowflake-style `SequenceGenerator`, `CodeGenerationUtil`, bill numbers, code prefixes | [generator.md](docs/api/generator.md) |
 | `commons-dao` (parent) | Persistence base classes — see sub-modules below | [dao.md](docs/api/dao.md) |
-| &nbsp;&nbsp;`commons-dao-util` | `Criteria`, `CriteriasBuilder`, `SortUtil` | [dao.md](docs/api/dao.md#commons-dao-util) |
+| &nbsp;&nbsp;`commons-dao-util` | `Criteria`, `CriteriaListBuilder`, `SortUtil` | [dao.md](docs/api/dao.md#commons-dao-util) |
 | &nbsp;&nbsp;`commons-dao-jpa` | `AbstractBaseEntity`, `AbstractBaseEntityRepository`, criteria → JPA `Specification` | [dao.md](docs/api/dao.md#commons-dao-jpa) |
 | &nbsp;&nbsp;`commons-dao-rdbms-reactive` | R2DBC base entity, repository and paginated custom repository | [dao.md](docs/api/dao.md#commons-dao-rdbms-reactive) |
 | &nbsp;&nbsp;`commons-dao-mongo-db-commons` | Mongo `AbstractBaseDocument`, transaction manager | [dao.md](docs/api/dao.md#mongodb) |
@@ -177,7 +177,7 @@ commons-dao-jpa
 |---|---|---|
 | `com.highkeen.commons.security.config` | `SecurityConfigProperty` | `commons-security-config` |
 | `com.highkeen.commons.security.keycloak` | `KeyCloakSettings` | `commons-security-keycloak` |
-| `com.highkeen.commons.file.storage` | `FileStorageProviderCnfg` | `commons-file-storage-processor` |
+| `com.highkeen.commons.file.storage` | `FileStorageProviderConfig` | `commons-file-storage-processor` |
 | `spring.security.oauth2.resourceserver.jwt.issuer-uri` | (Spring Boot) | `commons-security`, `commons-reactive-security` |
 
 Full example:

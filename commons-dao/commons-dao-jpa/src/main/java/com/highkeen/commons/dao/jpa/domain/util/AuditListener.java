@@ -14,7 +14,7 @@ import jakarta.persistence.PreUpdate;
 
 
 /**
- * The Class UserEntityLisner.
+ * The Class AuditListener.
  *
  * @author SAMIK ROY
  */

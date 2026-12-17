@@ -31,12 +31,12 @@ public class DSLPatternUtil {
     }
 
     public String getKeywordResolver(String dslKeyword){
-        ArrayList<String> splittedKeyword = Lists.newArrayList(Splitter.on(DOT).omitEmptyStrings().split(dslKeyword));
-        return splittedKeyword.get(0);
+        ArrayList<String> parts = Lists.newArrayList(Splitter.on(DOT).omitEmptyStrings().split(dslKeyword));
+        return parts.get(0);
     }
 
     public String getKeywordValue(String dslKeyword){
-        ArrayList<String> splittedKeyword = Lists.newArrayList(Splitter.on(DOT).omitEmptyStrings().split(dslKeyword));
-        return splittedKeyword.get(1);
+        ArrayList<String> parts = Lists.newArrayList(Splitter.on(DOT).omitEmptyStrings().split(dslKeyword));
+        return parts.get(1);
     }
 }

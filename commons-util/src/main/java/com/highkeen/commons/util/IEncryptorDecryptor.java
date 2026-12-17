@@ -1,6 +1,6 @@
 package com.highkeen.commons.util;
 
-public interface IEncryportDecryptor {
+public interface IEncryptorDecryptor {
 
 	String encrypt(String message);
 

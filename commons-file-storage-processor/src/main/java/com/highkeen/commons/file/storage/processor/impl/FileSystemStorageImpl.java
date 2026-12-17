@@ -84,7 +84,7 @@ public class FileSystemStorageImpl implements FileStorage {
 	}
 
 	@Override
-	public OutputStream createOuputStream(String directoryName, String path) throws IOException {
+	public OutputStream createOutputStream(String directoryName, String path) throws IOException {
 		Path file = resolve(directoryName, path);
 		Files.createDirectories(file.getParent());
 		return Files.newOutputStream(file);

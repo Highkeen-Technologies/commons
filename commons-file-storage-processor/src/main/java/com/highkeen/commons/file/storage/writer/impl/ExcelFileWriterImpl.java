@@ -138,8 +138,8 @@ public class ExcelFileWriterImpl implements FileWriter {
 				Collection<?> values = (Collection<?>)value;
 				CellRangeAddressList addressList = new CellRangeAddressList(rowNum, rowNum, cell.getColumnIndex(), cell.getColumnIndex());
 				DataValidationHelper dvHelper = refSheet.getDataValidationHelper();
-				String[] dropDwonValues = values.stream().map(String::valueOf).toArray(String[]::new);
-				DataValidationConstraint dvConstraint = dvHelper.createExplicitListConstraint(dropDwonValues);
+				String[] dropDownValues = values.stream().map(String::valueOf).toArray(String[]::new);
+				DataValidationConstraint dvConstraint = dvHelper.createExplicitListConstraint(dropDownValues);
 		        DataValidation validation = dvHelper.createValidation(dvConstraint, addressList);
 		        validation.setSuppressDropDownArrow(true);
 		        refSheet.addValidationData(validation);

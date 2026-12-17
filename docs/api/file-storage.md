@@ -14,7 +14,7 @@ Package root: `com.highkeen.commons.file.storage`
 
 | Area | Classes |
 |---|---|
-| Storage | `FileStorage`, `FileStorageProvider`, `FileSystemStorageImpl`, `FileStorageProviderCnfg` |
+| Storage | `FileStorage`, `FileStorageProvider`, `FileSystemStorageImpl`, `FileStorageProviderConfig` |
 | Parsing (file → `Flux<Map>`) | `FileParser`, `CsvParserImpl`, `ExcelParserImpl` |
 | Writing (`Flux<Map>` → file) | `FileWriter`, `CsvWriterImpl`, `ExcelFileWriterImpl` |
 | Helpers | `InputStreamUtils` |
@@ -40,7 +40,7 @@ com.highkeen.commons.file.storage:
 
 ### `FileStorageProvider`
 
-`@Component`. `FileStorage getInsatnce()` returns a storage for the configured provider (new instance per call).
+`@Component`. `FileStorage getInstance()` returns a storage for the configured provider (new instance per call).
 
 ### `FileStorage`
 
@@ -50,7 +50,7 @@ All paths are relative to the base `uri`. `directoryName` may be `null`/empty or
 |---|---|
 | `void write(String dir, String fileName, InputStream is)` | Copy stream to file (overwrites); creates missing directories. |
 | `InputStream readAsInputStream(String dir, String fileName)` | Open a file. |
-| `OutputStream createOuputStream(String dir, String fileName)` | Open a file for writing (use with the writers); creates missing directories. |
+| `OutputStream createOutputStream(String dir, String fileName)` | Open a file for writing (use with the writers); creates missing directories. |
 | `Mono<Void> create(String path)` | Create a directory and any missing parents, when subscribed. |
 | `Flux<DataBuffer> read(String dir, String fileName)` | Stream the file without blocking, when subscribed (e.g. to return it from a WebFlux endpoint). |
 
@@ -61,7 +61,7 @@ A missing file gives `HighkeenDataNotFoundException` (HTTP 404); other I/O error
 ```java
 @PostMapping(value = "/uploads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 Mono<String> upload(@RequestPart("file") FilePart file) {
-    FileStorage storage = fileStorageProvider.getInsatnce();
+    FileStorage storage = fileStorageProvider.getInstance();
     String dir = "uploads/" + LocalDate.now();
     return storage.create(dir)
         .then(Mono.fromCallable(() -> {
@@ -79,7 +79,7 @@ Mono<String> upload(@RequestPart("file") FilePart file) {
 ```java
 @GetMapping("/uploads/{day}/{name}")
 Flux<DataBuffer> download(@PathVariable String day, @PathVariable String name) {
-    return fileStorageProvider.getInsatnce().read("uploads/" + day, name);
+    return fileStorageProvider.getInstance().read("uploads/" + day, name);
 }
 ```
 
@@ -172,7 +172,7 @@ Values are written with `toString()`; missing keys become empty cells.
 Flux<Map<String, Object>> rows = memberRepository.findAll()
         .map(m -> Map.of("ID", m.getId(), "NAME", m.getName(), "PLAN", m.getPlanCode()));
 
-OutputStream out = storage.createOuputStream("reports", "members.csv");
+OutputStream out = storage.createOutputStream("reports", "members.csv");
 new CsvWriterImpl(List.of("ID", "NAME", "PLAN"), rows, out).write().block();
 ```
 

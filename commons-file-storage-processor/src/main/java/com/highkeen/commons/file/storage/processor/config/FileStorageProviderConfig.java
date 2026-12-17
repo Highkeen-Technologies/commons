@@ -1,4 +1,4 @@
-package com.highkeen.commons.file.storage.processor.cnfg;
+package com.highkeen.commons.file.storage.processor.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
@@ -12,7 +12,7 @@ import lombok.Setter;
 @Setter
 @ConfigurationProperties(prefix = "com.highkeen.commons.file.storage")
 @Configuration
-public class FileStorageProviderCnfg {
+public class FileStorageProviderConfig {
 
 	@NotNull
 	private Provider provider;

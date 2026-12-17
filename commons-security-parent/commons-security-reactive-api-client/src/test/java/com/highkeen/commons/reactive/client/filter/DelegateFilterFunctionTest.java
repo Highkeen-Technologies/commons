@@ -16,14 +16,14 @@ import org.springframework.web.reactive.function.client.ExchangeFunction;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
-class DelegeteFilterFunctionTest {
+class DelegateFilterFunctionTest {
 
 	private static ExchangeFilterFunction bearer(String token) {
 		return ExchangeFilterFunction.ofRequestProcessor(
 				r -> Mono.just(ClientRequest.from(r).header(HttpHeaders.AUTHORIZATION, "Bearer " + token).build()));
 	}
 
-	private final DelegeteFilterFunction filter = new DelegeteFilterFunction(bearer("service"), bearer("user"));
+	private final DelegateFilterFunction filter = new DelegateFilterFunction(bearer("service"), bearer("user"));
 	private final ClientRequest request = ClientRequest.create(HttpMethod.GET, URI.create("http://member-service/x"))
 			.build();
 

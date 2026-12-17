@@ -19,6 +19,6 @@ public interface FileStorage {
 
 	Mono<Void> create(String path);
 	
-	OutputStream  createOuputStream(String directoryName,String path) throws IOException ;
+	OutputStream  createOutputStream(String directoryName,String path) throws IOException ;
 
 }

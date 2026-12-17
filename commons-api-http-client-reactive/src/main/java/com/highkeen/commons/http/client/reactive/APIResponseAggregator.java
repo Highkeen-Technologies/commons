@@ -47,12 +47,12 @@ public class APIResponseAggregator {
 	/** Copies the template and fills in this request's values. {@code null} lists and maps count as empty. */
 	private ApiConfigurationVO populate(ApiRequestVO apiRequestVO, ApiConfigurationVO apiConfigurationVO) {
 		Map<String, Object> pathVariables = Optional.ofNullable(apiRequestVO)
-				.map(ApiRequestVO::getPathVaraibles).orElse(Map.of());
+				.map(ApiRequestVO::getPathVariables).orElse(Map.of());
 		Map<String, List<Object>> queryParameters = Optional.ofNullable(apiRequestVO)
 				.map(ApiRequestVO::getQueryParameters).orElse(Map.of());
 
 		return apiConfigurationVO.toBuilder()
-				.pathVaraibles(Optional.ofNullable(apiConfigurationVO.getPathVaraibles()).orElse(List.of()).stream()
+				.pathVariables(Optional.ofNullable(apiConfigurationVO.getPathVariables()).orElse(List.of()).stream()
 						.<PathVariableVO>map(pathVariableVO -> pathVariableVO.toBuilder()
 								.value(pathVariables.get(pathVariableVO.getUrlPlaceholder())).build())
 						.toList())

@@ -26,7 +26,7 @@ import org.springframework.web.reactive.function.client.ExchangeFilterFunction;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import com.highkeen.commons.reactive.client.filter.DelegeteFilterFunction;
+import com.highkeen.commons.reactive.client.filter.DelegateFilterFunction;
 import com.highkeen.commons.security.config.SecurityConfigProperty;
 import com.highkeen.commons.security.dto.AccessTokenResponse;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -43,13 +43,13 @@ public class WebClientConfiguration {
 
 	@Bean
 	@LoadBalanced
-	WebClient.Builder builder(ObjectMapper objectMappe) {
+	WebClient.Builder builder(ObjectMapper objectMapper) {
 		
 		  ExchangeStrategies strategies = ExchangeStrategies
 		            .builder()
 		            .codecs(clientDefaultCodecsConfigurer -> {
-		                clientDefaultCodecsConfigurer.defaultCodecs().jackson2JsonEncoder(new Jackson2JsonEncoder(objectMappe, MediaType.APPLICATION_JSON));
-		                clientDefaultCodecsConfigurer.defaultCodecs().jackson2JsonDecoder(new Jackson2JsonDecoder(objectMappe, MediaType.APPLICATION_JSON));
+		                clientDefaultCodecsConfigurer.defaultCodecs().jackson2JsonEncoder(new Jackson2JsonEncoder(objectMapper, MediaType.APPLICATION_JSON));
+		                clientDefaultCodecsConfigurer.defaultCodecs().jackson2JsonDecoder(new Jackson2JsonDecoder(objectMapper, MediaType.APPLICATION_JSON));
 
 		            }).build();
 
@@ -83,7 +83,7 @@ public class WebClientConfiguration {
 					"com.highkeen.commons.security.config.default-client-registration-id is not set");
 		}
 
-		return builder.filter(new DelegeteFilterFunction(fetchTokenFilterFunction(clientRegistrations),
+		return builder.filter(new DelegateFilterFunction(fetchTokenFilterFunction(clientRegistrations),
 				new ServerBearerExchangeFilterFunction())).build();
 	}
 
@@ -94,7 +94,7 @@ public class WebClientConfiguration {
 					"com.highkeen.commons.security.config.default-client-registration-id is not set");
 		}
 
-		return builder.filter(new DelegeteFilterFunction(fetchTokenFilterFunction(clientRegistrations),
+		return builder.filter(new DelegateFilterFunction(fetchTokenFilterFunction(clientRegistrations),
 				new ServerBearerExchangeFilterFunction())).build();
 	}
 

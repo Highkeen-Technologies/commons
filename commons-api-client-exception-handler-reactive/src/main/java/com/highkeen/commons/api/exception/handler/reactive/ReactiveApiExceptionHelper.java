@@ -11,7 +11,7 @@ import com.highkeen.commons.util.business.exception.HighkeenException;
 
 import reactor.core.publisher.Mono;
 
-public abstract class ReactiveAPiExceptionHelper {
+public abstract class ReactiveApiExceptionHelper {
 	
     private static final ParameterizedTypeReference<Map<String,Object>> MAP_STRING_OBJECT_TYPE_REFERENCE =
             new ParameterizedTypeReference<>(){};
@@ -24,7 +24,7 @@ public abstract class ReactiveAPiExceptionHelper {
 	 * @param clientResponse the response
 	 * @return the exception to signal, or empty for a non-error response
 	 */
-	public static Mono<Throwable> errorDeligator(ClientResponse clientResponse) {
+	public static Mono<Throwable> errorDelegator(ClientResponse clientResponse) {
 		if (!clientResponse.statusCode().isError()) {
 			return Mono.empty();
 		}

@@ -194,7 +194,7 @@ All methods static. Millisecond timestamps are epoch-millis, computed in **UTC**
 | `numberOfYearsToCurrentDate(Date)` | Whole years between the date and today (age). |
 | `durationInDays(long start, long end)` | Absolute difference in days. |
 | `differenceInHours(long t1, long t2)` | `(t2 - t1)` in whole hours. |
-| `milisOfStartOfTheDay(long)` / `milisOfEndOfTheDay(long)` | 00:00:00.000 / 23:59:59.999 of that UTC day. |
+| `millisOfStartOfTheDay(long)` / `millisOfEndOfTheDay(long)` | 00:00:00.000 / 23:59:59.999 of that UTC day. |
 | `checkBothDateAreSame(long, long)` | Same UTC calendar date? |
 | `compareDate(long, long)` | `LocalDate.compareTo` on the UTC dates. |
 | `convertDateToMilliSec(Date)` | Epoch millis. |
@@ -207,8 +207,8 @@ long from = DateUtil.getPastDateByDurationCount(3, DurationUnit.month);
 int age = DateUtil.numberOfYearsToCurrentDate(DateUtil.fromString("1990-04-21"));
 
 // Query a whole day
-long start = DateUtil.milisOfStartOfTheDay(now);
-long end   = DateUtil.milisOfEndOfTheDay(now);
+long start = DateUtil.millisOfStartOfTheDay(now);
+long end   = DateUtil.millisOfEndOfTheDay(now);
 ```
 
 `DurationUnit` enum: `week`, `month`, `year`.
@@ -221,14 +221,14 @@ Spring `@Component` wrapping the application `ObjectMapper`. Errors are logged a
 
 | Method | Description |
 |---|---|
-| `String convertHirearchyToJSON(Object o)` | Serialize to JSON. |
-| `Object convertHirearchyToJSON(String json, Class<?> clazz)` | Deserialize. |
+| `String convertHierarchyToJSON(Object o)` | Serialize to JSON. |
+| `Object convertHierarchyToJSON(String json, Class<?> clazz)` | Deserialize. |
 
 ```java
 @Autowired JsonUtil jsonUtil;
 
-String json = jsonUtil.convertHirearchyToJSON(planDto);
-PlanDto copy = (PlanDto) jsonUtil.convertHirearchyToJSON(json, PlanDto.class);
+String json = jsonUtil.convertHierarchyToJSON(planDto);
+PlanDto copy = (PlanDto) jsonUtil.convertHierarchyToJSON(json, PlanDto.class);
 ```
 
 ---
@@ -244,7 +244,7 @@ Immutable pair: `Pair.of(k, v)`, `getKey()`, `getValue()`.
 | Method | Description |
 |---|---|
 | `static List<Pair<String,String>> getFilesRecursively(String root, String... extensions)` | Walks `root`; returns `(absolutePath, fileName)` for each regular file, optionally filtered by suffix. |
-| `static boolean hasExtentionAny(String fileName, String[] extensions)` | Suffix check. |
+| `static boolean hasExtensionAny(String fileName, String[] extensions)` | Suffix check. |
 
 ```java
 List<Pair<String, String>> sheets = FileUtil.getFilesRecursively("/data/inbox", ".xlsx", ".xls");
@@ -278,7 +278,7 @@ memberRepository.save(member);   // audit columns filled automatically
 
 | Class | Description |
 |---|---|
-| `JacsonConfiguration` | `@Configuration` that registers `PageModule` and `Jdk8Module` on the application `ObjectMapper` (picked up by component scanning). |
+| `JacksonConfiguration` | `@Configuration` that registers `PageModule` and `Jdk8Module` on the application `ObjectMapper` (picked up by component scanning). |
 | `PageModule` / `PageDeserializer` | Lets Jackson deserialize Spring Data `Page<T>` JSON (`content`, `number`, `size`, `totalElements`) into `PageImpl<T>`. |
 
 Useful when one service returns a `Page` and another consumes it:
@@ -308,4 +308,4 @@ public class ErrorCodeConfig { }
 
 ## `VerificationURLConfiguration`
 
-Plain class (not a bean by default) that reads `${verficationUrl}` and `${forgotPasswordUrl}` via `@Value`. Declare it as a `@Bean` if you need it, and define both properties.
+Plain class (not a bean by default) that reads `${verificationUrl}` and `${forgotPasswordUrl}` via `@Value`. Declare it as a `@Bean` if you need it, and define both properties.

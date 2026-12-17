@@ -74,34 +74,34 @@ public class DateUtil {
 		return daysDiff;
 	}
 
-	public static long milisOfStartOfTheDay(long miliSecond) {
-		LocalDateTime dateTime = Instant.ofEpochMilli(miliSecond).atZone(ZoneId.of("UTC")).toLocalDateTime();
+	public static long millisOfStartOfTheDay(long millis) {
+		LocalDateTime dateTime = Instant.ofEpochMilli(millis).atZone(ZoneId.of("UTC")).toLocalDateTime();
 
 		long sec = dateTime.toLocalDate().atTime(LocalTime.MIN).toEpochSecond(ZoneOffset.UTC);
 
 		return sec * 1000;
 	}
 
-	public static long milisOfEndOfTheDay(long miliSecond) {
-		LocalDateTime dateTime = Instant.ofEpochMilli(miliSecond).atZone(ZoneId.of("UTC")).toLocalDateTime();
+	public static long millisOfEndOfTheDay(long millis) {
+		LocalDateTime dateTime = Instant.ofEpochMilli(millis).atZone(ZoneId.of("UTC")).toLocalDateTime();
 
 		long sec = dateTime.toLocalDate().atTime(LocalTime.MAX).toEpochSecond(ZoneOffset.UTC);
 
 		return sec * 1000;
 	}
 
-	public static boolean checkBothDateAreSame(long milis1, long milis2) {
-		LocalDate date1 = Instant.ofEpochMilli(milis1).atZone(ZoneId.of("UTC")).toLocalDate();
+	public static boolean checkBothDateAreSame(long millis1, long millis2) {
+		LocalDate date1 = Instant.ofEpochMilli(millis1).atZone(ZoneId.of("UTC")).toLocalDate();
 
-		LocalDate date2 = Instant.ofEpochMilli(milis2).atZone(ZoneId.of("UTC")).toLocalDate();
+		LocalDate date2 = Instant.ofEpochMilli(millis2).atZone(ZoneId.of("UTC")).toLocalDate();
 
 		return date1.isEqual(date2);
 	}
 
-	public static int compareDate(long milis1, long milis2) {
-		LocalDate date1 = Instant.ofEpochMilli(milis1).atZone(ZoneId.of("UTC")).toLocalDate();
+	public static int compareDate(long millis1, long millis2) {
+		LocalDate date1 = Instant.ofEpochMilli(millis1).atZone(ZoneId.of("UTC")).toLocalDate();
 
-		LocalDate date2 = Instant.ofEpochMilli(milis2).atZone(ZoneId.of("UTC")).toLocalDate();
+		LocalDate date2 = Instant.ofEpochMilli(millis2).atZone(ZoneId.of("UTC")).toLocalDate();
 
 		return date1.compareTo(date2);
 	}

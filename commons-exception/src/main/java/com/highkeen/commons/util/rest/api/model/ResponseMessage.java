@@ -67,7 +67,7 @@ public class ResponseMessage extends MessageWrapper {
 			.build();
 	public static final ResponseMessage JWT_TOKEN_EXPIRED = ResponseMessage.builder()
 			.withCode("TL-UNAUTH")
-			.withMessage("Token exprired")
+			.withMessage("Token expired")
 			.build();
 	public static final ResponseMessage USER_ACCESS_DENIED = ResponseMessage.builder()
 			.withCode("TL-UNAUTH")
@@ -75,7 +75,7 @@ public class ResponseMessage extends MessageWrapper {
 			.build();
 	public static final ResponseMessage UNAUTHORIZED = ResponseMessage.builder()
 			.withCode("TL-UNAUTH")
-			.withMessage("Unauthrized")
+			.withMessage("Unauthorized")
 			.build();
 	
 	public static final ResponseMessage ACCOUNT_INACTIVE = ResponseMessage.builder()
