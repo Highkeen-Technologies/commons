@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
-@Builder
+@Builder(toBuilder = true)
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -21,5 +21,5 @@ public class RuleCondition {
 	 @Builder.Default
 	 private Optional<String> errorCode=Optional.empty();
 	 @Builder.Default
-	 private Optional<String> errorMessage=Optional.empty();;
+	 private Optional<String> errorMessage=Optional.empty();
 }

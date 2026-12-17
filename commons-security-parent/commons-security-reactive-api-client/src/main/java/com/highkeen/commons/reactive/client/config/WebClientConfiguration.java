@@ -1,5 +1,6 @@
 package com.highkeen.commons.reactive.client.config;
 
+import java.time.Duration;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +40,6 @@ public class WebClientConfiguration {
 	private static final String B = "Bearer ";
 	@Autowired(required = false)
 	private SecurityConfigProperty securityConfigProperty;
-	
 
 	@Bean
 	@LoadBalanced
@@ -52,15 +52,12 @@ public class WebClientConfiguration {
 		                clientDefaultCodecsConfigurer.defaultCodecs().jackson2JsonDecoder(new Jackson2JsonDecoder(objectMappe, MediaType.APPLICATION_JSON));
 
 		            }).build();
-		
-		
+
 		WebClient.Builder builder = WebClient.builder().exchangeStrategies(strategies);
-		
-		
+
 		return builder;
 	}
 
-	
 	@Bean
 	WebClient webClient(WebClient.Builder builder,Optional<ClientRegistrationRepository> crr,Optional<ReactiveClientRegistrationRepository> rcrr) {
 		
@@ -83,86 +80,63 @@ public class WebClientConfiguration {
 		if (securityConfigProperty == null
 				|| StringUtils.isEmpty(securityConfigProperty.getDefaultClientRegistrationId())) {
 			throw new IllegalStateException(
-					"com.highkeen.commons.security.config.default-client-registration-id is not found");
+					"com.highkeen.commons.security.config.default-client-registration-id is not set");
 		}
-
-//		ServerOAuth2AuthorizedClientExchangeFilterFunction oauth =
-//			      new ServerOAuth2AuthorizedClientExchangeFilterFunction(
-//			        clientRegistrations,
-//			        new UnAuthenticatedServerOAuth2AuthorizedClientRepository());
-//			    oauth.setDefaultClientRegistrationId(securityConfigProperty.getDefaultClientRegistrationId());
 
 		return builder.filter(new DelegeteFilterFunction(fetchTokenFilterFunction(clientRegistrations),
 				new ServerBearerExchangeFilterFunction())).build();
 	}
-	
-	
+
 	private WebClient webClient(WebClient.Builder builder, ClientRegistrationRepository clientRegistrations) {
 		if (securityConfigProperty == null
 				|| StringUtils.isEmpty(securityConfigProperty.getDefaultClientRegistrationId())) {
 			throw new IllegalStateException(
-					"com.highkeen.commons.security.config.default-client-registration-id is not found");
+					"com.highkeen.commons.security.config.default-client-registration-id is not set");
 		}
-
-//		ServerOAuth2AuthorizedClientExchangeFilterFunction oauth =
-//			      new ServerOAuth2AuthorizedClientExchangeFilterFunction(
-//			        clientRegistrations,
-//			        new UnAuthenticatedServerOAuth2AuthorizedClientRepository());
-//			    oauth.setDefaultClientRegistrationId(securityConfigProperty.getDefaultClientRegistrationId());
 
 		return builder.filter(new DelegeteFilterFunction(fetchTokenFilterFunction(clientRegistrations),
 				new ServerBearerExchangeFilterFunction())).build();
 	}
-	
-	
-	
 
 	private ExchangeFilterFunction fetchTokenFilterFunction(ReactiveClientRegistrationRepository clientRegistrations) {
+		Mono<AccessTokenResponse> reactiveToken = cachedUntilExpiry(Mono.defer(() -> clientRegistrations
+				.findByRegistrationId(securityConfigProperty.getDefaultClientRegistrationId()).flatMap(this::fetchToken)));
 
 		return ExchangeFilterFunction.ofRequestProcessor(processor -> {
 
-//			AccessTokenResponse atr=clientRegistrations
-//			.findByRegistrationId(securityConfigProperty.getDefaultClientRegistrationId())
-//			.flatMap(this::fetchToken).block();
-//			
-//			return Mono.just(ClientRequest
-//					.from(processor)
-//					.header(HttpHeaders.AUTHORIZATION,B+atr.getToken())
-//					.build());
-
-			return clientRegistrations.findByRegistrationId(securityConfigProperty.getDefaultClientRegistrationId())
-					.flatMap(this::fetchToken).map(atr -> ClientRequest.from(processor)
+			return reactiveToken.map(atr -> ClientRequest.from(processor)
 							.header(HttpHeaders.AUTHORIZATION, B + atr.getToken()).build());
 		});
 
 	}
-	
-	
+
 	private ExchangeFilterFunction fetchTokenFilterFunction(ClientRegistrationRepository clientRegistrations) {
+		Mono<AccessTokenResponse> token = cachedUntilExpiry(Mono.defer(() -> fetchToken(
+				clientRegistrations.findByRegistrationId(securityConfigProperty.getDefaultClientRegistrationId()))));
 
 		return ExchangeFilterFunction.ofRequestProcessor(processor -> {
 
-//			AccessTokenResponse atr=clientRegistrations
-//			.findByRegistrationId(securityConfigProperty.getDefaultClientRegistrationId())
-//			.flatMap(this::fetchToken).block();
-//			
-//			return Mono.just(ClientRequest
-//					.from(processor)
-//					.header(HttpHeaders.AUTHORIZATION,B+atr.getToken())
-//					.build());
-
-			return fetchToken(clientRegistrations.findByRegistrationId(securityConfigProperty.getDefaultClientRegistrationId())).map(atr -> ClientRequest.from(processor)
+			return token.map(atr -> ClientRequest.from(processor)
 							.header(HttpHeaders.AUTHORIZATION, B + atr.getToken()).build());
 		});
 
 	}
-	
-	
+
+	/**
+	 * Reuses a fetched token until 30 seconds before it expires, instead of requesting one per call. Failures are
+	 * not cached.
+	 */
+	static Mono<AccessTokenResponse> cachedUntilExpiry(Mono<AccessTokenResponse> source) {
+		return source.cache(
+				token -> Duration.ofSeconds(Math.max(0, token.getExpiresIn() - 30)),
+				error -> Duration.ZERO,
+				() -> Duration.ZERO);
+	}
 
 	private Mono<AccessTokenResponse> fetchToken(ClientRegistration clientRegistration) {
 		
 		MultiValueMap<String, String> formData = new LinkedMultiValueMap<>();
-		formData.add("grant_type", clientRegistration.getAuthorizationGrantType().getValue().toLowerCase());
+		formData.add("grant_type", clientRegistration.getAuthorizationGrantType().getValue());
 		formData.add("client_id", clientRegistration.getClientId());
 		formData.add("client_secret", clientRegistration.getClientSecret());
 		
@@ -174,7 +148,6 @@ public class WebClientConfiguration {
 				.retrieve().onStatus(HttpStatusCode::isError, response -> {
 					return response.createException();
 				}).bodyToMono(AccessTokenResponse.class);
-		// .flatMap(response -> response.bodyToMono(AccessTokenResponse.class));
 	}
 
 }

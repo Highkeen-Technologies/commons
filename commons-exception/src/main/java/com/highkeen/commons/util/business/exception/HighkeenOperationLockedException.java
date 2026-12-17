@@ -9,7 +9,7 @@ public class HighkeenOperationLockedException extends HighkeenException {
 
 	
 	public HighkeenOperationLockedException(String errorCd, String message, Throwable error) {
-		super(message,error);
+		super(errorCd, message, error);
 	}
 	public HighkeenOperationLockedException(String message, Throwable error) {
 		super(message,error);

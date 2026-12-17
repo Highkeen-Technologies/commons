@@ -1,34 +1,24 @@
 package com.highkeen.commons.util;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.ZoneOffset;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import com.highkeen.commons.util.DateUtil;
+class DateUtilTest {
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
-public class DateUtilTest {
+	private static final long DAY = 24L * 60 * 60 * 1000;
 
 	@Test
-	public void durationTest() {
-		
-		var time1=LocalDate.now().atTime(LocalTime.MAX).toEpochSecond(ZoneOffset.UTC)*1000;
-		var time2=LocalDate.now().plusYears(1).atTime(LocalTime.MAX).toEpochSecond(ZoneOffset.UTC)*1000;
-		
-		System.out.println(LocalDate.now());
-		System.out.println(LocalDate.now().plusYears(2));
-		
-		System.out.println(DateUtil.durationInDays(time1, time2));
+	void durationInDaysCountsWholeDaysInEitherOrder() {
+		assertThat(DateUtil.durationInDays(1728419696761L, 1728592496761L)).isEqualTo(2);
+		assertThat(DateUtil.durationInDays(1728592496761L, 1728419696761L)).isEqualTo(2);
+		assertThat(DateUtil.durationInDays(0, 365 * DAY + DAY - 1)).isEqualTo(365);
 	}
-	
+
 	@Test
-	public void durationFindTest() {
-		
-		var dayDuration=DateUtil.durationInDays(1728419696761L, 1728592496761L);
-		log.info("duration {}",dayDuration);
+	void userActivityIsStoredAsGiven() {
+		AuditUtil.setProcName("proc");
+		AuditUtil.setUserActivity("upload");
+		assertThat(AuditUtil.getUserActivity()).isEqualTo("upload");
 	}
 }

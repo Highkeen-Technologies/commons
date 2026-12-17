@@ -2,18 +2,18 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 
-
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-security-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 	<artifactId>commons-security</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen common security</name>
+	<name>Highkeen Commons :: Security Servlet</name>
+	<description>Spring MVC OAuth2 resource server with Keycloak roles and UserMetaDataContextHolder.</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -30,11 +30,6 @@
 		<dependency>
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-config</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.projectlombok</groupId>
-			<artifactId>lombok</artifactId>
 		</dependency>
 
 		<dependency>
@@ -57,7 +52,6 @@
 
 		<!--
 		https://mvnrepository.com/artifact/org.springframework.security.oauth/spring-security-oauth2 -->
-
 
 		<dependency>
 			<groupId>org.projectlombok</groupId>
@@ -79,14 +73,6 @@
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-oauth2-resource-server</artifactId>
 		</dependency>
-
-
-		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
-		</dependency>
-
 
 		<!-- internal dependency -->
 

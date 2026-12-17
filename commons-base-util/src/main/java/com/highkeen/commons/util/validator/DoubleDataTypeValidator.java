@@ -1,24 +1,25 @@
 package com.highkeen.commons.util.validator;
 
-import org.springframework.util.NumberUtils;
-
-import com.highkeen.commons.exception.message.ExceptionMessage;
-import com.highkeen.commons.util.business.exception.HighkeenException;
-
+/** Converts numbers and numeric strings to {@link Double}. NaN and infinity are rejected. */
 public class DoubleDataTypeValidator implements DataTypeValidator {
 
 	@Override
 	public Object validateAndConvert(Object data, String pattern) {
-		if (data instanceof Double) {
-			return data;
-		} else if (data instanceof String) {
+		double value;
+		if (data instanceof Number number) {
+			value = number.doubleValue();
+		} else if (data instanceof String text) {
 			try {
-				return NumberUtils.parseNumber(data.toString(), Double.class);
-			} catch (NumberFormatException ex) {
-				return false;
+				value = Double.parseDouble(text.trim());
+			} catch (NumberFormatException e) {
+				throw ValidationFailures.invalid("Invalid double data", e);
 			}
-		} else
-			throw new HighkeenException(ExceptionMessage.VALIDATION_FAILED.getErrorCd(), "Invalid double data");
+		} else {
+			throw ValidationFailures.invalid("Invalid double data");
+		}
+		if (!Double.isFinite(value)) {
+			throw ValidationFailures.invalid("Invalid double data");
+		}
+		return value;
 	}
-
 }

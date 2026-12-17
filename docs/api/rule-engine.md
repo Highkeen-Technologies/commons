@@ -6,7 +6,7 @@
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-rule-engine-reactive</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -37,7 +37,7 @@ Package `com.highkeen.commons.rule.engine.vo`. Builder, getters, setters.
 | Field | Type | Description |
 |---|---|---|
 | `condition` | `String` | MVEL boolean expression, e.g. `input.amount > 5000` |
-| `status` | `boolean` | Set by the engine: `true` if the expression evaluated to true |
+| `status` | `boolean` | `true` if the expression evaluated to true. The engine sets it on a **copy** of each condition, so your instances are never modified. |
 | `errorCode` | `Optional<String>` | Default `Optional.empty()` |
 | `errorMessage` | `Optional<String>` | Default `Optional.empty()` |
 
@@ -47,7 +47,7 @@ Extend it once per rule set. `T` = input type, `O` = output type. The subclass *
 
 | Method | |
 |---|---|
-| `protected abstract Flux<RuleCondition> getRuleConditions()` | Supply the rules (from code, DB, config...). Return **new** `RuleCondition` instances per call — the engine mutates `status`. |
+| `protected abstract Flux<RuleCondition> getRuleConditions()` | Supply the rules (from code, DB, config...). The engine never modifies them, so they can be cached and shared between concurrent runs. |
 | `protected abstract Mono<O> populateOutput(Flux<RuleCondition> conditions, T input)` | Turn evaluated conditions into your result. |
 | `public final Mono<O> run(T input, Map<String,Object> context)` | Entry point (usually called through `ReactiveRuleEngine`). |
 | `protected Flux<RuleCondition> match(T input, Map<String,Object> context)` | Overridable evaluation step. |
@@ -68,7 +68,7 @@ Extend it once per rule set. `T` = input type, `O` = output type. The subclass *
 | `Map<String,Object>` | `input.key` / `input['key']`, and also the keys directly (`key`) |
 | POJO | `input.property` (getter) |
 
-Expressions use [MVEL 2 syntax](http://mvel.documentnode.com/): `&&`, `||`, `==`, `!=`, `contains`, `in`, `is empty`, `?.` (null-safe), method calls, etc. An expression that fails to parse or throws is logged and evaluates to **`false`**.
+Expressions use [MVEL 2 syntax](http://mvel.documentnode.com/): `&&`, `||`, `==`, `!=`, `contains`, `in`, `is empty`, `?.` (null-safe), method calls, etc. An expression that fails to parse, throws, or does not produce a boolean fails the run with `RuleEvaluationException` (code `ERR-RULE-01`, HTTP 500), so a typo is never mistaken for "rule not matched". Expressions are logged at DEBUG; input and context data are never logged.
 
 ---
 
@@ -202,7 +202,7 @@ Rules for DSL keywords:
 
 - Pattern is exactly `$(word.word)` — letters, digits and `_` only.
 - Substitution is textual. For string values, quote in the expression: `input.city == '$(member.city)'`.
-- An unknown namespace raises `NoSuchElementException` (the `Mono` errors).
+- An unknown namespace fails the `Mono` with `RuleEvaluationException: No DSL resolver registered for namespace 'x'`.
 - Each keyword occurrence calls the resolver; cache in the resolver if it is expensive.
 
 ### `ReactiveDSLKeywordResolver`
@@ -229,18 +229,21 @@ Map<String, List<ReactiveDSLResolverMetaData>> keywords() {
 | Class | Method | Description |
 |---|---|---|
 | `ReactiveRuleParser<T,O>` | `Mono<Boolean> parseCondition(String expr, T input, Map ctx)` | DSL + MVEL evaluation of one expression. |
-| | `Mono<O> parseAction(String expr, T input, O output, Map ctx)` | Executes an MVEL statement with `input` and `output` bound (e.g. `output.discount = input.age > 60 ? 10 : 0`). ⚠️ Only executes when both `input` and `output` are `Map`s. |
-| `MVELParser` | `boolean parseMvelExpression(String expr, Object vars)` | Plain MVEL boolean evaluation; returns `false` on error. |
+| | `Mono<O> parseAction(String expr, T input, O output, Map ctx)` | Executes an MVEL statement with `input` and `output` bound; `output` can be a `Map` or any mutable object. Returns `output`. |
+| `MVELParser` | `boolean parseMvelExpression(String expr, Object vars)` | Plain MVEL boolean evaluation; throws `RuleEvaluationException` on error. |
+| | `void execute(String expr, Map<String,Object> vars)` | Runs an MVEL statement for its side effects. |
 | `ReactiveDSLParser` | `Mono<String> resolveDomainSpecificKeywords(String expr, Object input, Map ctx)` | Returns the expression with DSL keywords substituted. |
 | `DSLPatternUtil` | `getListOfDslKeywords`, `extractKeyword`, `getKeywordResolver`, `getKeywordValue` | Parsing of `$(ns.key)` tokens. |
 
 ```java
 Mono<Map<String, Object>> out = ruleParser.parseAction(
-        "output.loading = input.smoker ? 25 : 0",
+        "output.put('loading', input.smoker ? 25 : 0)",
         Map.of("smoker", true),
         new HashMap<>(),
         Map.of());
 // → {loading=25}
 ```
+
+On a `Map` output, set values with `put(...)`; `output.loading = ...` is for properties of a POJO output.
 
 > `ReactiveRuleParser` is declared with generics but registered as a single bean; inject it as `ReactiveRuleParser<Map<String,Object>, Map<String,Object>>` (or raw).

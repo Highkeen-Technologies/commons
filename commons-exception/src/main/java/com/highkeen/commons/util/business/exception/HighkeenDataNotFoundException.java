@@ -9,7 +9,7 @@ public class HighkeenDataNotFoundException extends HighkeenException {
 
 	
 	public HighkeenDataNotFoundException(String errorCd, String message, Throwable error) {
-		super(message,error);
+		super(errorCd, message, error);
 	}
 	public HighkeenDataNotFoundException(String message, Throwable error) {
 		super(message,error);

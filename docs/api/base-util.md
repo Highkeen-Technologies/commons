@@ -6,7 +6,7 @@
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-base-util</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -31,7 +31,7 @@ Enum of supported types. Each constant carries a validator and a default error c
 | `DOUBLE` | `DoubleDataTypeValidator` | `ERR-VALIDATION-DOUBLE-05` | `Double` |
 | `PAN` | `PanValidator` | `ERR-VALIDATION-PAN-06` | `String` |
 | `JSON` | `JsonValidator` | `ERR-VALIDATION-JSON-08` | `Map` / `List` / scalar |
-| `CURRENCY` | `CurrencyValidator` | `ERR-VALIDATION-CURRENCY-10` | `Number` |
+| `CURRENCY` | `CurrencyValidator` | `ERR-VALIDATION-CURRENCY-10` | `BigDecimal` |
 | `EMAIL` | `EmailValidator` | `ERR-VALIDATION-EMAIL-10` | `String` |
 
 Accessors: `getDataTypeValidator()`, `getValidationErrorCode()`, `getValidationErrorMessage()`.
@@ -40,44 +40,47 @@ Accessors: `getDataTypeValidator()`, `getValidationErrorCode()`, `getValidationE
 
 ```java
 public interface DataTypeValidator {
-    Object validateAndConvert(Object data, String pattern) throws Exception;
+    Object validateAndConvert(Object data, String pattern);
 }
 ```
 
 `pattern` meaning depends on the validator:
 
-| Validator | `pattern` argument |
-|---|---|
-| `DateDataTypeValidator` | `SimpleDateFormat` pattern, default `dd-mm-yyyy` (see note) |
-| `CurrencyValidator` | Locale as `lang_COUNTRY` (e.g. `en_US`), default `en_IN` |
-| `StringValidator` | Regex (currently not enforced — see note) |
-| others | ignored |
+| Validator | `pattern` argument | Accepts |
+|---|---|---|
+| `StringValidator` | Regex the whole value must match; `null` = any string | any value, as `toString()` |
+| `PanValidator` | ignored | Indian PAN, e.g. `ABCDE1234F` |
+| `EmailValidator` | ignored | `name@domain.tld` |
+| `LongDataTypeValidator` | ignored | `Integer`/`Long`/`Short`/`Byte`, a whole `BigDecimal`/`BigInteger` in `long` range, or a string such as `"42"` |
+| `DoubleDataTypeValidator` | ignored | any `Number`, or a string such as `"12.5"`; `NaN` and infinity are rejected |
+| `BooleanDataTypeValidator` | ignored | `Boolean`, or the strings `true` / `false` (any case) |
+| `DateDataTypeValidator` | `SimpleDateFormat` pattern, default `dd-MM-yyyy` | `Date`, or a string matching the pattern exactly (no lenient roll-over such as 31-02) |
+| `CurrencyValidator` | Locale as `en_US` or `en-US`, default `en_IN` | `Number`, or a string with or without the currency symbol (`"₹1,250.50"`, `"1,250.50"`) |
+| `JsonValidator` | ignored | a JSON string |
 
-On invalid input validators throw `HighkeenException` / `HighkeenDataNotFoundException` with code `ERR-10`.
+Contract: a validator returns the converted value, or throws `HighkeenException` with code `ERR-10` and a message saying what was wrong. It never returns `false` or the unconverted input. `null` is always invalid. `BasicFieldValidator` handles optional fields.
 
 ```java
 Date dob = (Date) DataType.DATE.getDataTypeValidator()
         .validateAndConvert("1990-04-21", "yyyy-MM-dd");
 
-Number premium = (Number) DataType.CURRENCY.getDataTypeValidator()
-        .validateAndConvert("$1,250.50", "en_US");          // → 1250.5 (input must include the currency symbol)
+BigDecimal premium = (BigDecimal) DataType.CURRENCY.getDataTypeValidator()
+        .validateAndConvert("$1,250.50", "en_US");          // → 1250.50 ("1,250.50" works too)
 
 Object json = DataType.JSON.getDataTypeValidator()
         .validateAndConvert("{\"plan\":\"GOLD\"}", null);   // → Map {plan=GOLD}
-```
 
-> ⚠️ Behaviour to be aware of (details in [KNOWN-ISSUES](../KNOWN-ISSUES.md)):
-> - `StringValidator` (and therefore `PAN` and `EMAIL`) returns the value even when the regex does **not** match; it only rejects `null`.
-> - `LONG` and `DOUBLE` return `false` (not an exception) for unparsable strings, and `LONG` rejects `Long`/`Integer` inputs.
-> - The default date pattern `dd-mm-yyyy` uses `mm` (minutes). Always pass an explicit pattern such as `dd-MM-yyyy`.
+DataType.EMAIL.getDataTypeValidator().validateAndConvert("not-an-email", null);
+// → HighkeenException ERR-10 "Value does not match the expected format"
+```
 
 ### `BasicFieldValidator`
 
 ```java
-static Object valid(Field field, Object value) throws Exception
+static Object valid(Field field, Object value)
 ```
 
-Validates `value` against a `Field`. If the field is optional and the value is `null`, returns `null` without validating.
+Validates `value` against a `Field`. A `null` or blank value counts as missing: for a required field it throws `HighkeenException` (`ERR-10`, "`NAME` is required"); for an optional field it returns `null` without validating.
 
 ```java
 import com.highkeen.commons.util.validator.BasicFieldValidator;
@@ -259,7 +262,7 @@ Inheritable thread-local holder for audit context, read by the JPA `AuditListene
 | `setCurrentUserId(String)` / `getCurrentUserId()` | User written to `created_by` / `updated_by`. |
 | `setProcName(String)` / `getProcName()` | Process name written to `row_last_mod_proc_name`. |
 | `setCurrentLanguage(String)` / `getCurrentLanguage()` | |
-| `setUserActivity(Object)` / `getUserActivity()` | ⚠️ setter currently stores the proc name instead of the argument. |
+| `setUserActivity(Object)` / `getUserActivity()` | Free-form activity object. |
 
 ```java
 AuditUtil.setCurrentUserId(currentUser.getUserName());

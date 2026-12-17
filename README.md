@@ -1,11 +1,11 @@
 # Highkeen Commons
 
-Shared Java libraries used by Highkeen microservices: exceptions and error handling, validation, persistence base classes (JPA, R2DBC, MongoDB, Elasticsearch), Keycloak/OAuth2 security, a reactive HTTP client, a reactive rule engine, file parsing/writing, Axon CQRS helpers and ID/code generators.
+Shared Java libraries used by Highkeen microservices: exceptions and error handling, validation, persistence base classes (JPA, R2DBC, MongoDB, Elasticsearch), Keycloak/OAuth2 security, a reactive HTTP client, a reactive rule engine, file parsing/writing, Axon 5 audit integration and ID/code generators.
 
 | | |
 |---|---|
 | **Group ID** | `com.highkeen.commons` |
-| **Version** | `0.0.1-SNAPSHOT` |
+| **Version** | `0.1.0-SNAPSHOT` |
 | **Java** | 21 |
 | **Spring Boot** | 4.2.0 (parent POM) |
 | **Spring Cloud** | 2026.0.0 |
@@ -22,6 +22,8 @@ Shared Java libraries used by Highkeen microservices: exceptions and error handl
 - [Configuration properties](#configuration-properties)
 - [API documentation](#api-documentation)
 - [Known issues](#known-issues)
+- [Releasing to Maven Central](#releasing-to-maven-central)
+- [License](#license)
 
 ---
 
@@ -114,7 +116,7 @@ Import the parent's versions with a BOM-style `dependencyManagement` entry, or r
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-exception</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -125,11 +127,11 @@ Pick **either** the servlet or the reactive flavour of a feature — not both:
 | Global error handler | `commons-util` | `commons-util-reactive` |
 | Resource-server security | `commons-security` | `commons-reactive-security` |
 | Outbound auth for service calls | `commons-security-api-client` (Feign) | `commons-security-reactive-api-client` (WebClient) |
-| Audit provider | `commons-security-util` | `commons-security-util-reactive` |
+| Axon 5 audit metadata ([axon.md](docs/api/axon.md)) | `commons-security-util` (automatic) | `commons-security-util-reactive` (`ReactiveAuditMetadata`) |
 
 ### 2. Enable component scanning
 
-The libraries **do not ship Spring Boot auto-configuration** (`AutoConfiguration.imports`). Their `@Component` / `@Configuration` classes are only picked up if your application scans the `com.highkeen.commons` package:
+Apart from `commons-security-util` (see below), the libraries **do not ship Spring Boot auto-configuration** (`AutoConfiguration.imports`). Their `@Component` / `@Configuration` classes are only picked up if your application scans the `com.highkeen.commons` package:
 
 ```java
 @SpringBootApplication(scanBasePackages = {
@@ -143,7 +145,7 @@ public class MyServiceApplication {
 }
 ```
 
-Scanning only the sub-packages you need avoids pulling in configuration you did not ask for (`commons-security-util` is the exception: its Axon setup is Spring Boot auto-configuration and needs no scanning).
+Scanning only the sub-packages you need avoids pulling in configuration you did not ask for. `commons-security-util` needs no scanning: its Axon setup is Spring Boot auto-configuration that activates when Axon is on the classpath.
 
 ### 3. Typical stacks
 
@@ -208,7 +210,7 @@ com:
           password: ${KEYCLOAK_ADMIN_PASSWORD}
       file:
         storage:
-          provider: FILESYSTEM              # FILESYSTEM | AMAZONS3 (AMAZONS3 not implemented yet)
+          provider: FILESYSTEM              # the only provider so far
           uri: /var/data/uploads
 ```
 
@@ -234,5 +236,31 @@ Per-module reference with usage examples lives in [`docs/api/`](docs/api/README.
 
 ## Known issues
 
-Behaviour that differs from what the API names suggest (for example, validators that never reject input, or the HTTP client ignoring the request body) is listed in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md). Read it before relying on a module in new code.
-# commons
+Open issues and limitations (API names to fix before 1.0, audit gaps, missing tests) are listed in [docs/KNOWN-ISSUES.md](docs/KNOWN-ISSUES.md).
+
+---
+
+## Releasing to Maven Central
+
+Releases are published to Maven Central under `com.highkeen.commons`, with the same setup as [OpenDCB](https://github.com/Highkeen-Technologies/opendcb):
+
+- Every module publishes its jar, sources jar and javadoc jar, all GPG-signed.
+- The published POMs are flattened: versions are resolved and there is no parent, so consumers don't inherit `spring-boot-starter-parent`.
+- Uploads go through the Central Publisher Portal and **wait for manual review** at [central.sonatype.com](https://central.sonatype.com) before going live, because a published version can never be changed or removed.
+
+**Release with GitHub Actions** ([`.github/workflows/release.yml`](.github/workflows/release.yml)): push a tag such as `v0.1.0`, or run the workflow manually with a version. It sets that version, builds, runs the tests, signs and uploads. The repository needs the secrets `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE`, `CENTRAL_USERNAME` and `CENTRAL_PASSWORD`. Afterwards, bump the `-SNAPSHOT` version on `main` yourself.
+
+**Release from a workstation** (requires a `central` server entry with a Portal user token in `~/.m2/settings.xml`, and a GPG key in `gpg-agent` or `MAVEN_GPG_PASSPHRASE`):
+
+```bash
+mvn versions:set -DnewVersion=0.1.0 -DgenerateBackupPoms=false
+mvn clean deploy -P release
+```
+
+Everyday builds (`mvn clean install`) skip signing.
+
+---
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).

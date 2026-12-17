@@ -9,7 +9,7 @@ import java.util.List;
 import org.apache.poi.EncryptedDocumentException;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
-import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -40,21 +40,19 @@ public class ExcelUtil {
 			else {
 				throw new IllegalArgumentException("invalid file "+fileName);
 			}
-			Sheet sheet =null;
-            if(StringUtils.isEmpty(sheetName)) {
-            	sheet=wb.getSheet(sheetName);
-            }
-            else {
-            	sheet = wb.getSheetAt(0);
-            }
-			
+			Sheet sheet = StringUtils.isEmpty(sheetName) ? wb.getSheetAt(0) : wb.getSheet(sheetName);
+			if (sheet == null) {
+				throw new IllegalArgumentException("Sheet '" + sheetName + "' not found in " + fileName);
+			}
 			Row row = sheet.getRow(rowNumber);
+			if (row == null) {
+				throw new IllegalArgumentException("Row " + rowNumber + " is empty in " + fileName);
+			}
+			DataFormatter formatter = new DataFormatter();
 			List<String> columns = new ArrayList<>();
-			short minColIx = row.getFirstCellNum();
-			short maxColIx = row.getLastCellNum();
-			for (short colIx = minColIx; colIx < maxColIx; colIx++) {
-				Cell cell = row.getCell(colIx);
-				columns.add(cell.getRichStringCellValue().toString());
+			for (int colIx = row.getFirstCellNum(); colIx < row.getLastCellNum(); colIx++) {
+				// formatted text works for any cell type (a numeric header like 2024 included); gaps become ""
+				columns.add(formatter.formatCellValue(row.getCell(colIx)));
 			}
 			return columns;
 		} finally {

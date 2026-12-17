@@ -2,18 +2,18 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
-
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 	<artifactId>commons-api-http-client-reactive</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen common http client reactive</name>
+	<name>Highkeen Commons :: HTTP Client Reactive</name>
+	<description>Configuration-driven reactive HTTP calls (HttpClientReactiveUtil, APIResponseAggregator).</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -24,23 +24,15 @@
 
 	<dependencies>
 
-
 		<dependency>
 			<groupId>org.springframework</groupId>
 			<artifactId>spring-webflux</artifactId>
 			<optional>true</optional>
 		</dependency>
 
-
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
 		</dependency>
 
 		<dependency>
@@ -59,7 +51,6 @@
 		</dependency>
 
 		<!-- internal dependency -->
-
 
 		<dependency>
 			<groupId>com.highkeen.commons</groupId>

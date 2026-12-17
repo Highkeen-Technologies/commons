@@ -7,17 +7,15 @@
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-dao-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
-
 
 	<artifactId>commons-dao-rdbms-reactive</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen commons dao rdbms reactive</name>
-
-
+	<name>Highkeen Commons :: DAO RDBMS Reactive</name>
+	<description>R2DBC base entity, repository and auditing configuration.</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -35,17 +33,11 @@
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
-		</dependency>
 
 		<dependency>
 			<groupId>com.highkeen.commons</groupId>
 			<artifactId>commons-dao-util</artifactId>
 		</dependency>
-
 
 		<dependency>
 			<groupId>io.projectreactor</groupId>
@@ -53,7 +45,16 @@
 			<scope>compile</scope>
 		</dependency>
 
-
+		<!-- auditor = authenticated user from the reactive security context -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.projectreactor</groupId>
+			<artifactId>reactor-test</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>

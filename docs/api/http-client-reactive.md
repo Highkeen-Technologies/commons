@@ -11,7 +11,7 @@
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-api-http-client-reactive</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -47,9 +47,9 @@ Package `com.highkeen.commons.http.client.reactive.vo`. All use Lombok `@SuperBu
 | `queryParameters` | `List<QueryParameterVO>` | |
 | `response` | `ResponseVO` | How to read the response. **Required.** |
 | `httpMethod` | `String` | `GET` (default), `POST`, `PUT`, `PATCH` |
-| `payload` | `Object` | ⚠️ Currently **not sent** — see [Limitations](#limitations) |
+| `payload` | `Object` | Request body, serialized as JSON. Sent for every method except `GET`; `null` = no body. |
 
-`static ApiConfigurationVOBuilder<?, ?> copy(ApiConfigurationVO)` — builder pre-filled from an existing config (does not copy `httpMethod`).
+`toBuilder()` — builder pre-filled with every field of an existing config (also on `PathVariableVO` and `QueryParameterVO`).
 
 ### `PathVariableVO`
 
@@ -58,7 +58,7 @@ Package `com.highkeen.commons.http.client.reactive.vo`. All use Lombok `@SuperBu
 | `urlPlaceholder` | `String` | Name inside `{}` in the URL |
 | `alias` | `String` | Display name |
 | `info` | `Optional<String>` | Help text |
-| `value` | `Object` | Value to substitute (`toString()` is used). Must not be `null`. |
+| `value` | `Object` | Value to substitute, URL-encoded (`A&B 1` becomes `A%26B%201`). A `null` value fails with `IllegalArgumentException: Missing value for path variable 'x'`. |
 
 ### `QueryParameterVO`
 
@@ -66,16 +66,16 @@ Package `com.highkeen.commons.http.client.reactive.vo`. All use Lombok `@SuperBu
 |---|---|---|
 | `urlPlaceholder` | `String` | Query parameter name |
 | `alias`, `info` | | as above |
-| `required` | `boolean` | Informational |
-| `value` | `Object` | A `Collection` is sent as a repeated parameter (`?id=1&id=2`) |
+| `required` | `boolean` | When `value` is `null`: a required parameter fails with `IllegalArgumentException`, an optional one is left out of the URL. |
+| `value` | `Object` | URL-encoded. A `Collection` is sent as a repeated parameter (`?id=1&id=2`). |
 
 ### `ResponseVO`
 
 | Field | Type | Description |
 |---|---|---|
 | `type` | `String` | `ResponseType` name: `SIMPLE_COLLECTION`, `OBJECT`, `COMPLEX_COLLECTION` |
-| `responseType` | `String` | `DataType` name (`STRING`, `LONG`, `DOUBLE`, `BOOLEAN`, ...). **Always required** (parsed even when unused). |
-| `path` | `Optional<String>` | Path to extract from the JSON body. **Set `Optional.empty()` explicitly** when unused — `null` causes an NPE. |
+| `responseType` | `String` | `DataType` name (`STRING`, `LONG`, `DOUBLE`, `BOOLEAN`, ...): the element type of a `SIMPLE_COLLECTION`. Other types ignore it. |
+| `path` | `Optional<String>` | Path to extract from the JSON body. `null` and `Optional.empty()` both mean "whole body". |
 | `properties` | `List<String>` | Informational (e.g. property names to display) |
 
 ### Response handling
@@ -84,7 +84,7 @@ Package `com.highkeen.commons.http.client.reactive.vo`. All use Lombok `@SuperBu
 |---|---|---|---|
 | `OBJECT` / `COMPLEX_COLLECTION` | empty | `Mono<Map<String,Object>>` — the JSON object | 4xx/5xx → `HighkeenException` via [`ReactiveAPiExceptionHelper`](exception.md#reactive-client-error-mapping) |
 | `OBJECT` / `COMPLEX_COLLECTION` | present | `Mono<Object>` — value at `path` | same |
-| `SIMPLE_COLLECTION` | ignored | `Flux<?>` decoded with element type `List<responseType>` | Spring's default `WebClientResponseException` |
+| `SIMPLE_COLLECTION` | ignored | `Flux<?>` — the elements of a JSON array body (`["GOLD","SILVER"]` → `"GOLD"`, `"SILVER"`), typed by `responseType` | same |
 
 `path` uses **REST Assured / Groovy GPath** syntax (`io.restassured.path.json.JsonPath`), not Jayway JSONPath (`$.a.b`):
 
@@ -103,7 +103,23 @@ Package `com.highkeen.commons.http.client.reactive.vo`. All use Lombok `@SuperBu
 public Publisher<?> execute(ApiConfigurationVO apiConfigurationVO)
 ```
 
-Builds the URL (substitutes path variables, appends query parameters), sends the request with the injected `WebClient` and decodes the response as described above. Cast the result to `Mono` or `Flux` depending on `response.type`.
+Builds the URL (substitutes and URL-encodes path variables, appends query parameters), sends the request with the injected `WebClient`, with `payload` as the JSON body for non-`GET` methods, and decodes the response as described above. Cast the result to `Mono` or `Flux` depending on `response.type`.
+
+A missing path variable or required query parameter, or a missing `response.type`, throws `IllegalArgumentException` from `execute` itself, before any request is sent.
+
+### Example — create with a body
+
+```java
+ApiConfigurationVO create = ApiConfigurationVO.builder()
+        .url("http://member-service/api/v1/orgs/{orgCode}/members")
+        .httpMethod("POST")
+        .pathVaraibles(List.of(PathVariableVO.builder().urlPlaceholder("orgCode").info(Optional.empty()).value(orgCode).build()))
+        .payload(Map.of("name", "Asha", "plan", "GOLD"))
+        .response(ResponseVO.builder().type("OBJECT").path(Optional.of("id")).build())
+        .build();
+
+Mono<Object> newId = (Mono<Object>) httpClient.execute(create);
+```
 
 ### Example — single call, extract a field
 
@@ -176,9 +192,9 @@ For each request the aggregator copies the template, fills `value` on each `Path
 
 Requirements:
 
-- `pathVaraibles` and `queryParameters` lists in the template must be **non-null** (use `List.of()`), and the corresponding maps in `ApiRequestVO` must be non-null whenever the lists are non-empty.
-- Every path variable must have a value.
-- Requests are always sent as **GET** (`copy` drops `httpMethod`).
+- `null` lists in the template and `null` maps in `ApiRequestVO` are treated as empty.
+- Every path variable must have a value; a missing one fails the whole `Mono` with `IllegalArgumentException`.
+- Each request uses the template's `httpMethod` and `payload`.
 - If any call fails, the whole `Mono` fails. A call that returns an empty body is left out of the map.
 
 ### Example — form look-ups
@@ -227,8 +243,5 @@ Result:
 
 ## Limitations
 
-- `payload` is never written to the request body, so `POST`/`PUT`/`PATCH` calls go out without a body. Use `WebClient` directly for writes.
 - No custom headers per API; authentication comes from the injected `WebClient` filters.
-- `SIMPLE_COLLECTION` responses decode each element as `List<responseType>` and skip `HighkeenException` mapping; prefer `OBJECT` + `path` for arrays wrapped in an object.
-
-See [KNOWN-ISSUES](../KNOWN-ISSUES.md#http-client) for details.
+- The body is always JSON; form or multipart payloads need `WebClient` directly.

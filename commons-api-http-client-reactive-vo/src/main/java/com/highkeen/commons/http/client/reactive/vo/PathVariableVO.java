@@ -8,7 +8,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @NoArgsConstructor
-@SuperBuilder
+@SuperBuilder(toBuilder = true)
 public class PathVariableVO {
 	private String urlPlaceholder;
 	private String alias;
@@ -16,14 +16,4 @@ public class PathVariableVO {
 	private Object value;
 	
 	
-	public static PathVariableVOBuilder<?, ?> copy(PathVariableVO pathVariableVO) {
-		PathVariableVOBuilder<?, ?> builder=PathVariableVO.builder();
-		
-		builder
-		.urlPlaceholder(pathVariableVO.getUrlPlaceholder())
-		.alias(pathVariableVO.getAlias())
-		.info(pathVariableVO.getInfo());
-	
-		return builder;
-	}
 }

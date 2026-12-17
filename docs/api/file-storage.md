@@ -6,7 +6,7 @@
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-file-storage-processor</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -29,9 +29,8 @@ Parsers and writers are **back-pressure aware**: rows are read/written one at a 
 
 | Property | Required | Description |
 |---|---|---|
-| `provider` | yes | `FILESYSTEM` or `AMAZONS3` (`AMAZONS3` is not implemented and throws) |
-| `uri` | yes | Base directory for `FILESYSTEM` |
-| `s3-user-name`, `s3-password` | no | Reserved for S3 |
+| `provider` | yes | `FILESYSTEM` (the only provider so far) |
+| `uri` | yes | Base directory |
 
 ```yaml
 com.highkeen.commons.file.storage:
@@ -45,17 +44,17 @@ com.highkeen.commons.file.storage:
 
 ### `FileStorage`
 
-All paths are relative to the base `uri`. `directoryName` may be `null`/empty.
+All paths are relative to the base `uri`. `directoryName` may be `null`/empty or contain several levels (`uploads/2026`). A directory or file name that would point outside the base directory (such as `../../etc/passwd`) is rejected with `HighkeenException` (`ERR-10`, "Invalid file path"), so user-supplied file names are safe to pass.
 
 | Method | Description |
 |---|---|
-| `void write(String dir, String fileName, InputStream is)` | Copy stream to file (overwrites). |
+| `void write(String dir, String fileName, InputStream is)` | Copy stream to file (overwrites); creates missing directories. |
 | `InputStream readAsInputStream(String dir, String fileName)` | Open a file. |
-| `OutputStream createOuputStream(String dir, String fileName)` | Open a file for writing (use with the writers). |
-| `Mono<Void> create(String path)` | Create a directory (one level). |
-| `Flux<DataBuffer> read(String dir, String fileName)` | ⚠️ Returns `null` in `FileSystemStorageImpl` — use `readAsInputStream`. |
+| `OutputStream createOuputStream(String dir, String fileName)` | Open a file for writing (use with the writers); creates missing directories. |
+| `Mono<Void> create(String path)` | Create a directory and any missing parents, when subscribed. |
+| `Flux<DataBuffer> read(String dir, String fileName)` | Stream the file without blocking, when subscribed (e.g. to return it from a WebFlux endpoint). |
 
-Errors are wrapped in `HighkeenException`.
+A missing file gives `HighkeenDataNotFoundException` (HTTP 404); other I/O errors are wrapped in `HighkeenException`.
 
 ### Example — save an uploaded file (WebFlux)
 
@@ -73,7 +72,16 @@ Mono<String> upload(@RequestPart("file") FilePart file) {
 }
 ```
 
-> `create` makes only the last directory level; create parents first (`uploads`, then `uploads/2026-12-16`) or pre-create them.
+`write` creates missing directories itself; `create` is for making an empty directory up front.
+
+### Example — download a stored file (WebFlux)
+
+```java
+@GetMapping("/uploads/{day}/{name}")
+Flux<DataBuffer> download(@PathVariable String day, @PathVariable String name) {
+    return fileStorageProvider.getInsatnce().read("uploads/" + day, name);
+}
+```
 
 ### `InputStreamUtils`
 
@@ -121,7 +129,7 @@ Reads `.xlsx` (falls back to `.xls`).
 | `ExcelParserImpl(InputStream in, int headerRowNum, int dataRowNum)` | Custom rows (0-based); `dataRowNum` must be > `headerRowNum` |
 | `ExcelParserImpl(InputStream in, int headerRowNum, int dataRowNum, String sheetName)` | All options |
 
-Cell values: text → `String`, boolean → `Boolean`, numeric → `Double` (dates arrive as Excel serial numbers). Exception: a column named exactly `MOBILE_NO` is returned as a plain-digit `String`.
+Cell values: text → `String`; boolean → `Boolean`; date-formatted cells → `java.util.Date`; whole numbers → `Long` (so IDs and phone numbers such as `9876543210` keep every digit); other numbers → `Double`; formulas → their cached result. Blank cells are left out of the row map, and completely empty rows are skipped. Columns are matched by position to the header row, so a blank cell never shifts later values. A missing sheet fails the `Flux` with `HighkeenException` ("Sheet 'x' not found"). The workbook is closed when the `Flux` completes, fails or is cancelled.
 
 ### Example — parse, validate and count (combining modules)
 
@@ -177,7 +185,7 @@ Streams to `.xlsx` with `SXSSFWorkbook` (keeps `buffer` rows in memory, default 
 | `ExcelFileWriterImpl(OutputStream out, List<String> columns, Flux<Map<String,Object>> data)` | |
 | `ExcelFileWriterImpl(OutputStream out, List<String> columns, Flux<Map<String,Object>> data, int buffer)` | |
 
-Supported value types: `String`, `Boolean`, `Date`, `Double`. A `Collection<String>` value produces an in-cell **drop-down** with those options (handy for upload templates). Other types (`Integer`, `Long`, `BigDecimal`, ...) are left blank — convert to `Double` or `String` first.
+Supported value types: `String`, `Boolean`, any `Number` (`Integer`, `Long`, `BigDecimal`, `Double`, ...), `Date`, `LocalDate` and `LocalDateTime` (shown as `yyyy-mm-dd`). Any other value is written with `toString()`; `null` leaves the cell blank. A `Collection` value produces an in-cell **drop-down** with those options (handy for upload templates). Excel stores every number as a double, so values beyond 15 significant digits lose precision; write those as `String`.
 
 ### Example — downloadable upload template with drop-downs
 

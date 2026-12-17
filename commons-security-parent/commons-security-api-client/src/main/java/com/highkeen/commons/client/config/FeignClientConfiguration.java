@@ -10,14 +10,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.core.AbstractOAuth2Token;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestTemplate;
 
@@ -35,16 +35,12 @@ import lombok.extern.slf4j.Slf4j;
 @Order(1)
 public class FeignClientConfiguration {
 	
-	private static final String QUERY_PARAM="grant_type=%s&client_id=%s&client_secret=%s";
-	
 	private static final String B="Bearer ";
 	
 	@Autowired(required = false)
 	private SecurityConfigProperty securityConfigProperty;
 
-//	public OAuth2FeignRequestInterceptor oauth2FeignRequestInterceptor(OAuth2ClientContext oauth2ClientContext) {
-//        return new OAuth2FeignRequestInterceptor(oauth2ClientContext, new ImplicitResourceDetails());
-//    }
+	private final ClientCredentialsTokenCache tokenCache = new ClientCredentialsTokenCache();
 
 	@Bean
 	@Order(1)
@@ -66,13 +62,14 @@ public class FeignClientConfiguration {
 	@ConditionalOnBean(value = ClientRegistrationRepository.class)
 	public RequestInterceptor requestInterceptor(ClientRegistrationRepository clientRegistrations) {
 		if(securityConfigProperty==null || StringUtils.isEmpty(securityConfigProperty.getDefaultClientRegistrationId())){
-			throw new IllegalStateException("com.highkeen.commons.security.config.default-client-registration-id is not found");
+			throw new IllegalStateException("com.highkeen.commons.security.config.default-client-registration-id is not set");
 		}
 		return template -> {
 			String token="";
 			if(HighkeenSecurityContext.getCurrentIdentityType()==IdentityType.SYSTEM) {
-				log.info("api called by servie account {}",template.url());
-				token=fetchToken(clientRegistrations.findByRegistrationId(securityConfigProperty.getDefaultClientRegistrationId()));
+				log.debug("api called by service account {}",template.url());
+				token=tokenCache.get(securityConfigProperty.getDefaultClientRegistrationId(),
+						id -> fetchToken(clientRegistrations.findByRegistrationId(id)));
 			}
 			else {
 				Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -87,27 +84,23 @@ public class FeignClientConfiguration {
 	}
 	
 	
-	private String fetchToken(ClientRegistration clientRegistration) {
-		String uri=clientRegistration.getProviderDetails().getTokenUri();
-		String qp=String.format(QUERY_PARAM,
-				clientRegistration.getAuthorizationGrantType().getValue().toLowerCase(),
-				clientRegistration.getClientId(),
-				clientRegistration.getClientSecret());
+	/** Requests a client-credentials token; the form body is URL-encoded, so secrets may contain any character. */
+	private AccessTokenResponse fetchToken(ClientRegistration clientRegistration) {
+		MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+		form.add("grant_type", clientRegistration.getAuthorizationGrantType().getValue());
+		form.add("client_id", clientRegistration.getClientId());
+		form.add("client_secret", clientRegistration.getClientSecret());
 		HttpHeaders headers = new HttpHeaders();
-        headers.set("Content-Type", "application/x-www-form-urlencoded");
-        HttpEntity<String> entity = new HttpEntity<String>(qp, headers);
-        
-        ResponseEntity<AccessTokenResponse> response = new RestTemplate().exchange(uri, 
-                HttpMethod.POST, entity, AccessTokenResponse.class);   
-        
-        if (response.getStatusCode().value() != HttpStatus.OK.value()) {
-            log.error("Unauthorised access to protected resource", response.getStatusCode().value());
-            throw new RuntimeException("Unauthorised access to protected resource");
-        }
-        String token=response.getBody().getToken();
-        log.debug("feign client M2M uri: {},\n token: {}",uri,token);
-        return token;
-        
+		headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+		AccessTokenResponse response = new RestTemplate().postForObject(
+				clientRegistration.getProviderDetails().getTokenUri(), new HttpEntity<>(form, headers),
+				AccessTokenResponse.class);
+		if (response == null || response.getToken() == null) {
+			throw new IllegalStateException("No access token returned for client registration "
+					+ clientRegistration.getRegistrationId());
+		}
+		return response;
 	}
 
 }

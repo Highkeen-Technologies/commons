@@ -6,16 +6,15 @@
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
-
 
 	<artifactId>commons-generator</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen commons generator</name>
-
+	<name>Highkeen Commons :: Generator</name>
+	<description>Snowflake-style sequence IDs and prefixed business code generation.</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -29,18 +28,11 @@
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
-		</dependency>
-
 
 		<dependency>
 			<groupId>com.highkeen.commons</groupId>
 			<artifactId>commons-base-util</artifactId>
 		</dependency>
-
 
 	</dependencies>
 

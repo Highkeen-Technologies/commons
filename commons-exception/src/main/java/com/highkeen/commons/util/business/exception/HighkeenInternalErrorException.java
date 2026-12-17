@@ -9,7 +9,7 @@ public class HighkeenInternalErrorException extends HighkeenException {
 
 	
 	public HighkeenInternalErrorException(String errorCd, String message, Throwable error) {
-		super(message,error);
+		super(errorCd, message, error);
 	}
 	public HighkeenInternalErrorException(String message, Throwable error) {
 		super(message,error);

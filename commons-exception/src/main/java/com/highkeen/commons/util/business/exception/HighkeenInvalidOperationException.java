@@ -9,7 +9,7 @@ public class HighkeenInvalidOperationException extends HighkeenException {
 
 	
 	public HighkeenInvalidOperationException(String errorCd, String message, Throwable error) {
-		super(message,error);
+		super(errorCd, message, error);
 	}
 	public HighkeenInvalidOperationException(String message, Throwable error) {
 		super(message,error);

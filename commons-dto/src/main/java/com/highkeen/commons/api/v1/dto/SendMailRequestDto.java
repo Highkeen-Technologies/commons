@@ -21,8 +21,11 @@ public class SendMailRequestDto {
 	private String[] recipientEmails;
 	private String mailSubjectArgs[];
 	private String mailSubject;
+	@Builder.Default
 	private Map<String, Object> mailBodyArgMap = new HashMap<String, Object>();
+	@Builder.Default
 	private List<EmailAttachment> attachments = new ArrayList<EmailAttachment>();
+	@Builder.Default
 	private Boolean deleteAttachedFile = Boolean.TRUE;
 	private String attachedLink;
 	

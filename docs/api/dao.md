@@ -75,7 +75,7 @@ Note the direction token is `dsc`, not `desc`.
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-dao-jpa</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -163,13 +163,14 @@ public class MemberEntity extends AbstractReactiveBaseEntity<String> {
 }
 ```
 
-Audit columns use Spring Data `@CreatedBy`/`@CreatedDate`/... and are filled by R2DBC auditing. `R2DBCConfig` enables `@EnableR2dbcAuditing` with a bean named `auditorAware` that always returns `"codeflow"`. To record the real user, declare your own auditor under a **different bean name** and mark it `@Primary` (or exclude `R2DBCConfig` from component scanning):
+Audit columns use Spring Data `@CreatedBy`/`@CreatedDate`/... and are filled by R2DBC auditing. `R2DBCConfig` enables `@EnableR2dbcAuditing` with a bean `highkeenReactiveAuditorAware` that returns the authenticated user's name from the reactive security context (with `commons-reactive-security`, the `preferred_username` claim), or `"NA"` when there is no authenticated user (the same fallback as `commons-dao-jpa`). To use a different auditor, declare your own and mark it `@Primary`:
 
 ```java
 @Bean
 @Primary
-ReactiveAuditorAware<String> jwtAuditorAware() {
-    return () -> UserMetaDataContextHolderReactive.getUserMetaData().map(UserMetaData::getUserName);
+ReactiveAuditorAware<String> orgAwareAuditor() {
+    return () -> UserMetaDataContextHolderReactive.getUserMetaData()
+            .map(u -> u.getOrgCode() + "/" + u.getUserName());
 }
 ```
 

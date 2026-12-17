@@ -162,3 +162,6 @@ $RECYCLE.BIN/
 
 ### macOS ###
 .DS_Store
+
+### flatten-maven-plugin ###
+.flattened-pom.xml

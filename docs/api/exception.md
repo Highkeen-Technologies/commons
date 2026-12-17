@@ -7,7 +7,7 @@
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-exception</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -22,8 +22,8 @@ Package `com.highkeen.commons.util.business.exception`. All are unchecked (`Runt
 | `HighkeenException` | 400 Bad Request | Generic business/validation failure |
 | `HighkeenDataNotFoundException` | 404 Not Found | Requested entity does not exist |
 | `HighkeenOperationLockedException` | 423 Locked | Resource is locked / being processed |
-| `HighkeenInvalidOperationException` | 400 Bad Request (not mapped, falls back) | Operation not allowed in current state |
-| `HighkeenInternalErrorException` | 400 Bad Request (not mapped, falls back) | Unexpected internal failure |
+| `HighkeenInvalidOperationException` | 400 Bad Request | Operation not allowed in current state |
+| `HighkeenInternalErrorException` | 500 Internal Server Error | Unexpected internal failure |
 
 Every class has the same four constructors:
 
@@ -34,9 +34,7 @@ new HighkeenException(String message, Throwable cause)
 new HighkeenException(Throwable cause)
 ```
 
-`getErrorCd()` returns the error code.
-
-> ⚠️ In the **subclasses**, the 3-argument constructor `(errorCd, message, cause)` drops `errorCd` — `getErrorCd()` returns `null`. Use the 2-argument constructor when the code matters. See [KNOWN-ISSUES](../KNOWN-ISSUES.md).
+`getErrorCd()` returns the error code (with the `(errorCd, message, cause)` constructor too, so a wrapped cause doesn't lose the code).
 
 ### Example — throwing from a service
 
@@ -102,8 +100,8 @@ Package `com.highkeen.commons.exception.constant`. Two-way mapping between excep
 
 | Method | Description |
 |---|---|
-| `static HttpStatus getStatus(Class<? extends HighkeenException> clazz)` | Status for an exception class; `BAD_REQUEST` if unmapped. |
-| `static HighkeenException getExceptionObject(HttpStatus status, String code, String message)` | Builds the matching exception for a status (404 → `HighkeenDataNotFoundException`, 423 → `HighkeenOperationLockedException`, otherwise `HighkeenException`). |
+| `static HttpStatus getStatus(Class<? extends HighkeenException> clazz)` | Status for an exception class. Subclasses of your own inherit the status of the nearest mapped superclass, so `class PolicyNotFound extends HighkeenDataNotFoundException` gives 404. |
+| `static HighkeenException getExceptionObject(HttpStatus status, String code, String message)` | Builds the matching exception for a status: 404 → `HighkeenDataNotFoundException`, 423 → `HighkeenOperationLockedException`, 500 → `HighkeenInternalErrorException`, anything else → `HighkeenException`. |
 
 ```java
 HttpStatus status = HttpStatusMap.getStatus(HighkeenDataNotFoundException.class); // NOT_FOUND
@@ -156,7 +154,7 @@ Package `com.highkeen.commons.parser.excepion` (note the package spelling). Simp
 
 | Method | Description |
 |---|---|
-| `static Mono<Throwable> errorDeligator(ClientResponse response)` | If the response is 4xx/5xx, reads the body as `{ "code", "message" }` and emits the matching `HighkeenException` (via `HttpStatusMap.getExceptionObject`). Otherwise completes empty. |
+| `static Mono<Throwable> errorDeligator(ClientResponse response)` | If the response is 4xx/5xx, reads the body as `{ "code", "message" }` and emits the matching `HighkeenException` (via `HttpStatusMap.getExceptionObject`). An empty or non-JSON error body still gives an exception, with `null` code and message. A 5xx other than 500 (e.g. 502, 503) becomes `HighkeenInternalErrorException`. For a non-error response it completes empty. |
 
 Use it with `WebClient.retrieve().onStatus(...)` so that errors from another Highkeen service are re-thrown as the same exception type locally — and are then rendered with the same status by your own global handler.
 

@@ -1,194 +1,133 @@
 package com.highkeen.commons.http.client.reactive;
 
-import java.net.URI;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import org.reactivestreams.Publisher;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
-import org.springframework.util.CollectionUtils;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClient.RequestBodySpec;
 import org.springframework.web.reactive.function.client.WebClient.RequestHeadersSpec;
-import org.springframework.web.reactive.function.client.WebClient.RequestHeadersUriSpec;
-import org.springframework.web.util.UriBuilder;
-import org.springframework.web.util.UriTemplate;
 
 import com.highkeen.commons.api.exception.handler.reactive.ReactiveAPiExceptionHelper;
 import com.highkeen.commons.http.client.reactive.constant.ResponseType;
 import com.highkeen.commons.http.client.reactive.vo.ApiConfigurationVO;
 import com.highkeen.commons.http.client.reactive.vo.PathVariableVO;
+import com.highkeen.commons.http.client.reactive.vo.QueryParameterVO;
+import com.highkeen.commons.http.client.reactive.vo.ResponseVO;
 import com.highkeen.commons.util.validator.DataType;
-import io.restassured.path.json.JsonPath;
 
+import io.restassured.path.json.JsonPath;
 import lombok.AllArgsConstructor;
 
+/** Executes an API call described by an {@link ApiConfigurationVO}. */
 @Component
 @AllArgsConstructor
 public class HttpClientReactiveUtil {
 
-
 	private WebClient webClient;
 
-
+	/**
+	 * Calls the configured API.
+	 * <ul>
+	 * <li>Path variables are URL-encoded; a missing value is an error.</li>
+	 * <li>Query parameters with a {@code null} value are left out, unless {@code required}, which is an error.
+	 * Collection values become repeated parameters.</li>
+	 * <li>{@code payload}, when set, is sent as the JSON body (any method except GET).</li>
+	 * </ul>
+	 *
+	 * @param apiConfigurationVO the call description
+	 * @return a {@code Flux} for {@code SIMPLE_COLLECTION}, otherwise a {@code Mono}
+	 * @throws IllegalArgumentException when the configuration is incomplete
+	 */
 	public Publisher<?> execute(ApiConfigurationVO apiConfigurationVO) {
-		RequestHeadersUriSpec<?> requestHeadersUriSpec = null;
+		HttpMethod httpMethod = HttpMethod.valueOf(apiConfigurationVO.getHttpMethod());
+		Map<String, Object> pathVariables = pathVariables(apiConfigurationVO);
 
-		var httpMethod=HttpMethod.valueOf(apiConfigurationVO.getHttpMethod());
-		switch (httpMethod.name()) {
-		case "GET":
-			requestHeadersUriSpec = webClient.get();
-			break;
-		case "POST":
-			requestHeadersUriSpec = webClient.post();
-			break;
-		case "PUT":
-			requestHeadersUriSpec = webClient.put();
-			break;
-		case "PATCH":
-			requestHeadersUriSpec = webClient.patch();
-			break;
-		default:
-			break;
-		}
-
-		var pathParamMaps=Optional.ofNullable(apiConfigurationVO.getPathVaraibles())
-		.orElse(Collections.emptyList())
-		.stream()
-		.collect(Collectors.toMap(PathVariableVO::getUrlPlaceholder, PathVariableVO::getValue))
-		.entrySet();
-		
-		var fianlUrl=apiConfigurationVO.getUrl();
-		
-		for(Entry<String, Object> entry:pathParamMaps) {
-			fianlUrl=fianlUrl.replace("{"+entry.getKey()+"}",entry.getValue().toString());
-		}
-		
-		
-		
-		
-		var uriClient=requestHeadersUriSpec.uri(fianlUrl,urlBuilder->{
-			Optional.ofNullable(apiConfigurationVO.getQueryParameters()).filter(Predicate.not(CollectionUtils::isEmpty))
-			.orElse(Collections.emptyList()).forEach(queryParamterVO -> {
-				
-				if(queryParamterVO.getValue() instanceof Collection<?>) {
-					urlBuilder.queryParam(queryParamterVO.getUrlPlaceholder(), (Collection<?>)queryParamterVO.getValue());
+		RequestBodySpec request = webClient.method(httpMethod).uri(apiConfigurationVO.getUrl(), uriBuilder -> {
+			for (QueryParameterVO parameter : Optional.ofNullable(apiConfigurationVO.getQueryParameters())
+					.orElse(List.of())) {
+				Object value = parameter.getValue();
+				if (value == null) {
+					if (parameter.isRequired()) {
+						throw new IllegalArgumentException(
+								"Missing value for required query parameter '" + parameter.getUrlPlaceholder() + "'");
+					}
+				} else if (value instanceof Collection<?> values) {
+					uriBuilder.queryParam(parameter.getUrlPlaceholder(), values);
+				} else {
+					uriBuilder.queryParam(parameter.getUrlPlaceholder(), value);
 				}
-				else {
-					urlBuilder.queryParam(queryParamterVO.getUrlPlaceholder(), queryParamterVO.getValue());
-				}
-				
-				
-			});
-
-			return urlBuilder.build();
+			}
+			return uriBuilder.build(pathVariables);
 		});
 
-		//TODO if http method post , put ,patch check body value 
-		if((httpMethod == HttpMethod.POST || httpMethod == HttpMethod.PUT || httpMethod == HttpMethod.PATCH) && apiConfigurationVO.getPayload() != null) {
-
+		RequestHeadersSpec<?> spec = request;
+		if (apiConfigurationVO.getPayload() != null && httpMethod != HttpMethod.GET) {
+			spec = request.bodyValue(apiConfigurationVO.getPayload());
 		}
-		return extractData(apiConfigurationVO, uriClient);
-
-
+		return extractData(apiConfigurationVO, spec);
 	}
 
-
-	private  Publisher<?> extractData(ApiConfigurationVO apiConfigurationVO,RequestHeadersSpec<?> uriClient) {
-
-
-		DataType dataType=DataType.valueOf(apiConfigurationVO.getResponse().getResponseType());
-		switch(ResponseType.valueOf(apiConfigurationVO.getResponse().getType())) {
-		case SIMPLE_COLLECTION:
-			return uriClient.retrieve().bodyToFlux(getReponseTypeMany(dataType));
-		case COMPLEX_COLLECTION:
-		case OBJECT:{
-
-			if(apiConfigurationVO.getResponse().getPath().isPresent()) {
-				var r=uriClient.retrieve()
-						.onStatus(HttpStatusCode::isError, ReactiveAPiExceptionHelper::errorDeligator).bodyToMono(new ParameterizedTypeReference<String>() {});
-				return r.map(data-> extractValue(apiConfigurationVO.getResponse().getPath().get(), data));
-			}else {
-				var r=uriClient.retrieve().onStatus(HttpStatusCode::isError, ReactiveAPiExceptionHelper::errorDeligator).bodyToMono(getReponseTypeComplex());
-				return r;
+	private static Map<String, Object> pathVariables(ApiConfigurationVO apiConfigurationVO) {
+		Map<String, Object> values = new HashMap<>();
+		for (PathVariableVO pathVariable : Optional.ofNullable(apiConfigurationVO.getPathVaraibles())
+				.orElse(List.of())) {
+			if (pathVariable.getValue() == null) {
+				throw new IllegalArgumentException(
+						"Missing value for path variable '" + pathVariable.getUrlPlaceholder() + "'");
 			}
+			values.put(pathVariable.getUrlPlaceholder(), pathVariable.getValue());
 		}
-		default:
-			throw new RuntimeException();
+		return values;
+	}
+
+	private Publisher<?> extractData(ApiConfigurationVO apiConfigurationVO, RequestHeadersSpec<?> spec) {
+		ResponseVO response = apiConfigurationVO.getResponse();
+		if (response == null || response.getType() == null) {
+			throw new IllegalArgumentException("ApiConfigurationVO.response.type is required");
 		}
-	}
+		var retrieved = spec.retrieve().onStatus(HttpStatusCode::isError, ReactiveAPiExceptionHelper::errorDeligator);
+		Optional<String> path = Optional.ofNullable(response.getPath()).flatMap(p -> p);
 
-
-
-	private Object extractValue(String path, String root) {
-		return JsonPath.from(root).get(path);
-	}
-
-
-
-	private ParameterizedTypeReference<?> getReponseTypeMany(DataType dataType){
-		switch(dataType){
-		case BOOLEAN:
-			return new ParameterizedTypeReference<List<Boolean>>() {};
-		case STRING:
-			return new ParameterizedTypeReference<List<String>>() {};
-		case DOUBLE:
-			return new ParameterizedTypeReference<List<Double>>() {};
-		case LONG:
-			return new ParameterizedTypeReference<List<Long>>() {};
-		default:
-			return new ParameterizedTypeReference<List<Object>>() {};
-		}
-	}
-
-
-	private ParameterizedTypeReference<List<Map<String,Object>>> getReponseTypeComplexMany(){
-		return new ParameterizedTypeReference<List<Map<String,Object>>>() {};
-	}
-
-	private ParameterizedTypeReference<Map<String,Object>> getReponseTypeComplex(){
-		return new ParameterizedTypeReference<Map<String,Object>>() {};
-	}
-
-	private Function<UriBuilder, URI> builder(ApiConfigurationVO apiConfigurationVO) {
-		var pathVariableValueMap = Optional.ofNullable(apiConfigurationVO.getPathVaraibles()).filter(Predicate.not(CollectionUtils::isEmpty))
-				.orElse(Collections.emptyList()).stream()
-				.collect(Collectors.toMap(PathVariableVO::getUrlPlaceholder, PathVariableVO::getValue));
-
-
-		UriTemplate template = new UriTemplate(apiConfigurationVO.getUrl());
-		template.expand(pathVariableValueMap);
-
-		return (uriBuider)->{
-			var builder=uriBuider.path(template.expand(pathVariableValueMap).toString());
-			Optional.ofNullable(apiConfigurationVO.getQueryParameters()).filter(Predicate.not(CollectionUtils::isEmpty))
-			.orElse(Collections.emptyList()).forEach(queryParamterVO -> {
-				builder.queryParam(queryParamterVO.getUrlPlaceholder(), queryParamterVO.getValue());
+		switch (ResponseType.valueOf(response.getType())) {
+		case SIMPLE_COLLECTION:
+			return retrieved.bodyToMono(listType(response.getResponseType())).flatMapIterable(list -> list);
+		case COMPLEX_COLLECTION:
+		case OBJECT:
+			if (path.isPresent()) {
+				return retrieved.bodyToMono(String.class).map(body -> JsonPath.from(body).get(path.get()));
+			}
+			return retrieved.bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {
 			});
+		default:
+			throw new IllegalArgumentException("Unsupported response type " + response.getType());
+		}
+	}
 
-			return builder.build();
+	/** Type of a {@code SIMPLE_COLLECTION} body such as {@code ["GOLD","SILVER"]}. */
+	private static ParameterizedTypeReference<? extends List<?>> listType(String responseType) {
+		if (responseType == null) {
+			return new ParameterizedTypeReference<List<Object>>() {
+			};
+		}
+		return switch (DataType.valueOf(responseType)) {
+		case BOOLEAN -> new ParameterizedTypeReference<List<Boolean>>() {
+		};
+		case STRING -> new ParameterizedTypeReference<List<String>>() {
+		};
+		case DOUBLE -> new ParameterizedTypeReference<List<Double>>() {
+		};
+		case LONG -> new ParameterizedTypeReference<List<Long>>() {
+		};
+		default -> new ParameterizedTypeReference<List<Object>>() {
+		};
 		};
 	}
-
-//		public static void main(String[] args) {
-//			
-//				
-//				String json = "[{\"userId\":1,\"id\":1,\"title\":\"sunt aut facere repellat provident occaecati excepturi optio reprehenderit\",\"body\":\"quia et suscipit\\nsuscipit recusandae consequuntur expedita et cum\\nreprehenderit molestiae ut ut quas totam\\nnostrum rerum est autem sunt rem eveniet architecto\"},{\"userId\":1,\"id\":2,\"title\":\"qui est esse\",\"body\":\"est rerum tempore vitae\\nsequi sint nihil reprehenderit dolor beatae ea dolores neque\\nfugiat blanditiis voluptate porro vel nihil molestiae ut reiciendis\\nqui aperiam non debitis possimus qui neque nisi nulla\"}]";
-//				List<String> categories = JsonPath.from(json).get("title");
-//				System.out.println(categories);
-//				
-//				String json1 = "{\"content\":[{\"x\":\"\",\"planCategorys\":[\"samik\",\"roy\"]}]}";
-//				categories = JsonPath.from(json1).get("content[0].planCategorys");
-//				System.out.println(categories);
-//				
-//		}
 }

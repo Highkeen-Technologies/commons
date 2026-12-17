@@ -6,7 +6,7 @@
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-dto</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -145,7 +145,7 @@ Package `com.highkeen.commons.api.v1.dto.vo`.
 
 ### `ProcessStep` and `DefaultProcessStepProvider`
 
-`ProcessStep{ ProcessRequestStep name, Status status }`. `DefaultProcessStepProvider.get()` returns a fresh list with every `ProcessRequestStep` (`LOAD`, `VALIDATION`, `REPORT`) set to `PENDING`.
+`ProcessStep{ ProcessRequestStep name, Status status }`; copy one with `step.toBuilder()`. `DefaultProcessStepProvider.get()` returns a fresh list with every `ProcessRequestStep` (`LOAD`, `VALIDATION`, `REPORT`) set to `PENDING`.
 
 ```java
 ProcessRequest request = ProcessRequest.builder()

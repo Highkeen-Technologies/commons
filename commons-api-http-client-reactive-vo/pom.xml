@@ -6,16 +6,15 @@
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
-
 
 	<artifactId>commons-api-http-client-reactive-vo</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen commons api http client reactive vo</name>
-
+	<name>Highkeen Commons :: HTTP Client Reactive VO</name>
+	<description>Value objects describing a configurable external API call.</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -35,19 +34,12 @@
 			<artifactId>jackson-annotations</artifactId>
 		</dependency>
 
-
-		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
-		</dependency>
 		<!-- internal dependency -->
 
 		<dependency>
 			<groupId>com.highkeen.commons</groupId>
 			<artifactId>commons-base-util</artifactId>
 		</dependency>
-
 
 	</dependencies>
 

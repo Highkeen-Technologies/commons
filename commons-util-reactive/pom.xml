@@ -7,13 +7,14 @@
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 	<artifactId>commons-util-reactive</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen common util reactive</name>
+	<name>Highkeen Commons :: Util Reactive</name>
+	<description>WebFlux global error handler that maps HighkeenException to HTTP responses.</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -37,12 +38,6 @@
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
 		</dependency>
 
 		<dependency>

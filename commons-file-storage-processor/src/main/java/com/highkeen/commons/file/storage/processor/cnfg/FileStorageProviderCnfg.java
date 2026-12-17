@@ -18,12 +18,10 @@ public class FileStorageProviderCnfg {
 	private Provider provider;
 	@NotNull @NotEmpty
 	private String uri;
-	private String s3UserName;
-	private String s3Password;
 
 	public enum Provider {
 
-		FILESYSTEM, AMAZONS3
+		FILESYSTEM
 	}
 
 }

@@ -7,17 +7,15 @@
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-dao-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
-
 
 	<artifactId>commons-dao-mongo-db</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen commons dao mongo db</name>
-
-
+	<name>Highkeen Commons :: DAO MongoDB</name>
+	<description>Blocking MongoDB repository base.</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -34,11 +32,6 @@
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
 		</dependency>
 
 		<dependency>

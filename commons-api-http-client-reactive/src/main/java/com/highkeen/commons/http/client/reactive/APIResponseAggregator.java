@@ -2,7 +2,7 @@ package com.highkeen.commons.http.client.reactive;
 
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -44,18 +44,24 @@ public class APIResponseAggregator {
 	}
 	
 	
-	private ApiConfigurationVO populate(ApiRequestVO apiRequestVO,ApiConfigurationVO apiConfigurationVO) {
-		Map<String,Object> pathVariables = apiRequestVO.getPathVaraibles();
-		Map<String,List<Object>> queryParameters = apiRequestVO.getQueryParameters();
-		
-		return ApiConfigurationVO.copy(apiConfigurationVO)
-		.pathVaraibles(apiConfigurationVO.getPathVaraibles().stream().map(pathVariableVO -> 
-		PathVariableVO.copy(pathVariableVO).value(pathVariables.get(pathVariableVO.getUrlPlaceholder())).build()
-				).collect(Collectors.toList()))
-		.queryParameters(apiConfigurationVO.getQueryParameters().stream().map(queryParameterVO -> 
-		QueryParameterVO.copy(queryParameterVO).value(queryParameters.get(queryParameterVO.getUrlPlaceholder())).build()
-				).collect(Collectors.toList()))
-		.build();
+	/** Copies the template and fills in this request's values. {@code null} lists and maps count as empty. */
+	private ApiConfigurationVO populate(ApiRequestVO apiRequestVO, ApiConfigurationVO apiConfigurationVO) {
+		Map<String, Object> pathVariables = Optional.ofNullable(apiRequestVO)
+				.map(ApiRequestVO::getPathVaraibles).orElse(Map.of());
+		Map<String, List<Object>> queryParameters = Optional.ofNullable(apiRequestVO)
+				.map(ApiRequestVO::getQueryParameters).orElse(Map.of());
+
+		return apiConfigurationVO.toBuilder()
+				.pathVaraibles(Optional.ofNullable(apiConfigurationVO.getPathVaraibles()).orElse(List.of()).stream()
+						.<PathVariableVO>map(pathVariableVO -> pathVariableVO.toBuilder()
+								.value(pathVariables.get(pathVariableVO.getUrlPlaceholder())).build())
+						.toList())
+				.queryParameters(Optional.ofNullable(apiConfigurationVO.getQueryParameters()).orElse(List.of())
+						.stream()
+						.<QueryParameterVO>map(queryParameterVO -> queryParameterVO.toBuilder()
+								.value(queryParameters.get(queryParameterVO.getUrlPlaceholder())).build())
+						.toList())
+				.build();
 	}
 	
 }

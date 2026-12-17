@@ -3,18 +3,18 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
                              http://maven.apache.org/maven-v4_0_0.xsd">
 
-
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-security-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 	<artifactId>commons-security-reactive-api-client</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen common security reactive api client</name>
+	<name>Highkeen Commons :: Security Reactive API Client</name>
+	<description>Load-balanced WebClient with token relay and client credentials.</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -34,8 +34,6 @@
 			<artifactId>spring-webflux</artifactId>
 			<scope>compile</scope>
 		</dependency>
-
-
 
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
@@ -66,14 +64,6 @@
 			<artifactId>jackson-databind</artifactId>
 		</dependency>
 
-
-		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
-		</dependency>
-
-
 		<!-- internal dependency -->
 
 		<dependency>
@@ -82,6 +72,10 @@
 			<version>${project.version}</version>
 		</dependency>
 
-
+		<dependency>
+			<groupId>io.projectreactor</groupId>
+			<artifactId>reactor-test</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 </project>

@@ -1,0 +1,98 @@
+name: Release to Maven Central
+
+# Manual only: run it from the Actions tab or push a tag like v0.1.0. Publishing must never happen
+# as a side effect of an ordinary push to main.
+#
+# The released version comes from the tag (v0.1.0 -> 0.1.0) or the "version" input. It is applied
+# with versions:set inside the job only; pom.xml on main keeps its -SNAPSHOT version. Bump that
+# version yourself after a release (e.g. 0.1.0-SNAPSHOT -> 0.1.1-SNAPSHOT).
+#
+# The upload lands as a deployment that waits for review at https://central.sonatype.com
+# (autoPublish is off), because a published version can never be changed or removed.
+#
+# Required repository/organisation secrets (same names as OpenDCB):
+#   GPG_PRIVATE_KEY, GPG_PASSPHRASE      key whose public part is on a public keyserver
+#   CENTRAL_USERNAME, CENTRAL_PASSWORD   Central Publisher Portal user token
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version to publish (e.g. 0.1.0 or 0.1.0-rc.1)
+        required: true
+        type: string
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Build, sign and stage a release on Maven Central
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Fail fast on a malformed tag or a typo in the manual input. The input is passed through env,
+      # not interpolated into the script, per GitHub's script-injection guidance.
+      - name: Resolve and validate release version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="$INPUT_VERSION"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$VERSION' is not a valid release version (expected X.Y.Z or X.Y.Z-qualifier)."
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Releasing $VERSION"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Import GPG key
+        uses: crazy-max/ghaction-import-gpg@v7
+        with:
+          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
+          passphrase: ${{ secrets.GPG_PASSPHRASE }}
+
+      - name: Configure Maven settings.xml
+        run: |
+          mkdir -p ~/.m2
+          cat > ~/.m2/settings.xml <<'EOF'
+          <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+                    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                    xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 http://maven.apache.org/xsd/settings-1.0.0.xsd">
+            <servers>
+              <server>
+                <id>central</id>
+                <username>${env.CENTRAL_USERNAME}</username>
+                <password>${env.CENTRAL_PASSWORD}</password>
+              </server>
+            </servers>
+          </settings>
+          EOF
+
+      - name: Set the release version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: mvn --batch-mode versions:set -DnewVersion="$VERSION" -DgenerateBackupPoms=false
+
+      - name: Build, test, sign and stage the release
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: mvn --batch-mode clean deploy -P release

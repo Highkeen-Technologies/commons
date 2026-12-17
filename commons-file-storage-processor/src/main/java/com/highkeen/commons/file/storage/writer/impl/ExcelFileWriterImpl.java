@@ -2,6 +2,8 @@ package com.highkeen.commons.file.storage.writer.impl;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -17,7 +19,6 @@ import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddressList;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
@@ -90,14 +91,26 @@ public class ExcelFileWriterImpl implements FileWriter {
 			sink.error(e);
 			return;
 		}
-		 for (int i = 0; i < colNames.size(); i++) {
-		        sh.autoSizeColumn(i);
-		    }
-		this.data.subscribe(new BackpressureReadySubscriber(workBook, sh, sink));
+		CellStyle rowStyle = bordered(workBook.createCellStyle());
+		CellStyle dateStyle = bordered(workBook.createCellStyle());
+		dateStyle.setDataFormat(workBook.getCreationHelper().createDataFormat().getFormat("yyyy-mm-dd"));
+		this.data.subscribe(new BackpressureReadySubscriber(workBook, sh, sink, rowStyle, dateStyle));
 
 	}
 
-	private void writeRow(Sheet refSheet, Workbook refWorkBook, Map<String, Object> record,CellStyle style) {
+	private static CellStyle bordered(CellStyle style) {
+		style.setBorderBottom(BorderStyle.THIN);
+		style.setBottomBorderColor(IndexedColors.BLACK.getIndex());
+		style.setBorderLeft(BorderStyle.THIN);
+		style.setLeftBorderColor(IndexedColors.BLACK.getIndex());
+		style.setBorderRight(BorderStyle.THIN);
+		style.setRightBorderColor(IndexedColors.BLACK.getIndex());
+		style.setBorderTop(BorderStyle.THIN);
+		style.setTopBorderColor(IndexedColors.BLACK.getIndex());
+		return style;
+	}
+
+	private void writeRow(Sheet refSheet, Map<String, Object> record, CellStyle style, CellStyle dateStyle) {
 		int cellnum = 0;
 		int rowNum = refSheet.getLastRowNum();
 		Row row = refSheet.createRow(++rowNum);
@@ -105,24 +118,33 @@ public class ExcelFileWriterImpl implements FileWriter {
 			Object value = record.get(str);
 			Cell cell = row.createCell(cellnum++);
 			cell.setCellStyle(style);
-			if (value instanceof String) {
-				cell.setCellValue((String) value);
-			} else if (value instanceof Boolean) {
-				cell.setCellValue((Boolean) value);
-			} else if (value instanceof Date) {
-				cell.setCellValue((Date) value);
-			} else if (value instanceof Double) {
-				cell.setCellValue((Double) value);
-			}else if(value instanceof Collection<?>) {
+			if (value instanceof String text) {
+				cell.setCellValue(text);
+			} else if (value instanceof Boolean bool) {
+				cell.setCellValue(bool);
+			} else if (value instanceof Date date) {
+				cell.setCellValue(date);
+				cell.setCellStyle(dateStyle);
+			} else if (value instanceof LocalDate date) {
+				cell.setCellValue(date);
+				cell.setCellStyle(dateStyle);
+			} else if (value instanceof LocalDateTime dateTime) {
+				cell.setCellValue(dateTime);
+				cell.setCellStyle(dateStyle);
+			} else if (value instanceof Number number) {
+				// Integer, Long, BigDecimal, Double, ... (Excel stores every number as a double)
+				cell.setCellValue(number.doubleValue());
+			} else if (value instanceof Collection<?>) {
 				Collection<?> values = (Collection<?>)value;
 				CellRangeAddressList addressList = new CellRangeAddressList(rowNum, rowNum, cell.getColumnIndex(), cell.getColumnIndex());
 				DataValidationHelper dvHelper = refSheet.getDataValidationHelper();
-				String[] dropDwonValues = values.toArray(new String[values.size()]);
+				String[] dropDwonValues = values.stream().map(String::valueOf).toArray(String[]::new);
 				DataValidationConstraint dvConstraint = dvHelper.createExplicitListConstraint(dropDwonValues);
 		        DataValidation validation = dvHelper.createValidation(dvConstraint, addressList);
 		        validation.setSuppressDropDownArrow(true);
 		        refSheet.addValidationData(validation);
-
+			} else if (value != null) {
+				cell.setCellValue(value.toString());
 			}
 		}
 
@@ -133,6 +155,9 @@ public class ExcelFileWriterImpl implements FileWriter {
 		private SXSSFWorkbook workBook;
 		private Sheet sheet;
 		private MonoSink<Void> sink;
+		// created once: a workbook holds at most ~64,000 cell styles
+		private CellStyle rowStyle;
+		private CellStyle dateStyle;
 
 		@Override
 		protected void hookOnSubscribe(org.reactivestreams.Subscription subscription) {
@@ -141,28 +166,25 @@ public class ExcelFileWriterImpl implements FileWriter {
 
 		@Override
 		protected void hookOnNext(Map<String, Object> record) {
-			CellStyle style =  workBook.createCellStyle();
-			style.setBorderBottom(BorderStyle.THIN);
-			style.setBottomBorderColor(IndexedColors.BLACK.getIndex());
-			style.setBorderLeft(BorderStyle.THIN);
-			style.setLeftBorderColor(IndexedColors.BLACK.getIndex());
-			style.setBorderRight(BorderStyle.THIN);
-			style.setRightBorderColor(IndexedColors.BLACK.getIndex());
-			style.setBorderTop(BorderStyle.THIN);
-			style.setTopBorderColor(IndexedColors.BLACK.getIndex());
-			
-			ExcelFileWriterImpl.this.writeRow(sheet, workBook, record,style);
-			sheet.autoSizeColumn(5);
+			ExcelFileWriterImpl.this.writeRow(sheet, record, rowStyle, dateStyle);
 			request(1);
 		}
 
 		@Override
 		protected void hookOnError(Throwable throwable) {
+			try {
+				workBook.close();
+			} catch (IOException e) {
+				throwable.addSuppressed(e);
+			}
 			sink.error(throwable);
 		}
 		@Override
 		protected void hookOnComplete() {
 			try {
+				for (int i = 0; i < colNames.size(); i++) {
+					sheet.autoSizeColumn(i);
+				}
 				workBook.write(outputStream);
 				workBook.close();
 				sink.success();

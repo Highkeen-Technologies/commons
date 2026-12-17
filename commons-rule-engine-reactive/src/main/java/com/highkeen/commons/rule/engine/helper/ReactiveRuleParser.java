@@ -9,84 +9,56 @@ import org.springframework.stereotype.Component;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 
+/**
+ * Evaluates rule conditions and actions: first resolves {@code $(namespace.keyword)} DSL keywords, then runs the
+ * MVEL expression with the variables {@code input} (and {@code output} for actions).
+ */
 @Slf4j
 @Component
 public class ReactiveRuleParser<T, O> {
 
-    @Autowired
-    protected ReactiveDSLParser dslParser;
-    @Autowired
-    protected MVELParser mvelParser;
+	@Autowired
+	protected ReactiveDSLParser dslParser;
 
-    private final String INPUT_KEYWORD = "input";
-    private final String OUTPUT_KEYWORD = "output";
+	@Autowired
+	protected MVELParser mvelParser;
 
-    /**
-     * Parsing in given priority/steps.
-     *
-     * Step 1. Resolve domain specific keywords first: $(rulenamespace.keyword)
-     * Step 2. Resolve MVEL expression.
-     *
-     * @param expression
-     * @param inputData
-     */
-    @SuppressWarnings("unchecked")
-	public Mono<Boolean> parseCondition(String expression, T inputData,Map<String, Object> contextData) {
-    	
-        log.info("expression 1 {} ",expression);
-        
-        log.info("inputData 1 {} ",inputData.toString());
+	private static final String INPUT_KEYWORD = "input";
+	private static final String OUTPUT_KEYWORD = "output";
 
-        log.info("contextData 1 {} ",contextData.toString());
+	/**
+	 * @param expression  the condition, e.g. {@code input.amount > $(limits.maxClaim)}
+	 * @param inputData   the data the condition is evaluated against
+	 * @param contextData extra data passed to the DSL resolvers
+	 * @return the condition's result; a {@code RuleEvaluationException} error if it cannot be evaluated
+	 */
+	public Mono<Boolean> parseCondition(String expression, T inputData, Map<String, Object> contextData) {
+		return dslParser.resolveDomainSpecificKeywords(expression, inputData, contextData).map(resolved -> {
+			// expressions are logged, never the input or context data (they may contain personal data)
+			log.debug("evaluating condition {}", resolved);
+			Map<String, Object> variables = new HashMap<>();
+			variables.put(INPUT_KEYWORD, inputData);
+			return mvelParser.parseMvelExpression(resolved, variables);
+		});
+	}
 
-    	
-    	return dslParser.resolveDomainSpecificKeywords(expression,inputData,contextData)
-    	.map(exp->{
-    		if(inputData instanceof Map) {
-            	Map<String, Map<String,Object>> input = new HashMap<>();
-                input.put(INPUT_KEYWORD, (Map<String,Object>)inputData);
-                log.info("mvelParser.parseMvelExpression(exp,input) 4 {} ",exp);
-                log.info("mvelParser.parseMvelExpression(exp,input) 5 {} ",mvelParser.parseMvelExpression(exp,input));
-            	return mvelParser.parseMvelExpression(exp,input);
-            }
-            else {
-            	Map<String, Object> input = new HashMap<>();
-            	input.put(INPUT_KEYWORD,inputData);
-            	return mvelParser.parseMvelExpression(exp, input);
-            }
-    	});
-    }
-
-    /**
-     * Parsing in given priority/steps.
-     *
-     * Step 1. Resolve domain specific keywords: $(rulenamespace.keyword)
-     * Step 2. Resolve MVEL expression.
-     *
-     * @param expression
-     * @param inputData
-     * @param outputResult
-     * @return
-     */
-    @SuppressWarnings("unchecked")
-	public Mono<O> parseAction(String expression, T inputData, O outputResult,Map<String, Object> contextData) {
-    	
-    	return dslParser.resolveDomainSpecificKeywords(expression,inputData,contextData)
-    	    	.map(exp->{
-    	    		if(inputData instanceof Map && outputResult instanceof Map) {
-    	            	Map<String, Map<String,Object>> input = new HashMap<>();
-    	                input.put(INPUT_KEYWORD, (Map<String,Object>)inputData);
-    	                input.put(OUTPUT_KEYWORD, (Map<String,Object>)outputResult);
-    	            	mvelParser.parseMvelExpression(exp,input);
-    	            	
-    	            }
-    	            else {
-    	            	Map<String, Object> input = new HashMap<>();
-    	            	input.put(INPUT_KEYWORD,inputData);
-    	            	input.put(OUTPUT_KEYWORD, outputResult);
-    	            }
-    	    		return outputResult;
-    	    	});
-    }
-
+	/**
+	 * Runs an action expression; it can modify {@code output} (a {@code Map} or any mutable object).
+	 *
+	 * @param expression   the action, e.g. {@code output.put('discount', 10)}
+	 * @param inputData    the input data
+	 * @param outputResult the object the action writes to
+	 * @param contextData  extra data passed to the DSL resolvers
+	 * @return {@code outputResult} after the action ran
+	 */
+	public Mono<O> parseAction(String expression, T inputData, O outputResult, Map<String, Object> contextData) {
+		return dslParser.resolveDomainSpecificKeywords(expression, inputData, contextData).map(resolved -> {
+			log.debug("executing action {}", resolved);
+			Map<String, Object> variables = new HashMap<>();
+			variables.put(INPUT_KEYWORD, inputData);
+			variables.put(OUTPUT_KEYWORD, outputResult);
+			mvelParser.execute(resolved, variables);
+			return outputResult;
+		});
+	}
 }

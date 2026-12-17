@@ -11,38 +11,12 @@ import com.mongodb.lang.Nullable;
 import lombok.Getter;
 import lombok.Setter;
 
-// TODO: Auto-generated Javadoc
 /**
- * The Class AbstractBaseEntity.
+ * Base class for MongoDB documents: active flag and audit fields (created/modified by and date).
  *
- * @param <PK>
- *            the generic type
- */
-
-/**
- * Gets the row version nbr.
- *
- * @return the row version nbr
- */
-
-/**
- * Gets the row version nbr.
- *
- * @return the row version nbr
+ * @param <PK> the primary key type
  */
 @Getter
-
-/**
- * Sets the row version nbr.
- *
- * @param rowVersionNbr the new row version nbr
- */
-
-/**
- * Sets the row version nbr.
- *
- * @param rowVersionNbr the new row version nbr
- */
 @Setter
 public abstract class AbstractBaseDocument<PK> implements BaseDocument<PK> {
 

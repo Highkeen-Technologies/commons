@@ -7,9 +7,9 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.highkeen.commons.rule.engine.RuleEvaluationException;
 import com.highkeen.commons.rule.engine.dsl.DSLPatternUtil;
 import com.highkeen.commons.rule.engine.dsl.ReactiveDSLKeywordResolver;
-import com.highkeen.commons.rule.engine.dsl.ReactiveDSLResolver;
 
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Flux;
@@ -37,9 +37,12 @@ public class ReactiveDSLParser {
                             String extractedDslKeyword = dslPatternUtil.extractKeyword(dslKeyword);
                             String keyResolver = dslPatternUtil.getKeywordResolver(extractedDslKeyword);
                             String keywordValue = dslPatternUtil.getKeywordValue(extractedDslKeyword);
-                            ReactiveDSLResolver resolver = keywordResolver.getResolver(keyResolver).get();
-                            var keyword$=Mono.just(dslKeyword);
-                            return keyword$.zipWith(resolver.resolveValue(keywordValue,inputData,contextData));
+                            return keywordResolver.getResolver(keyResolver)
+                                    .map(resolver -> Mono.just(dslKeyword)
+                                            .zipWith(resolver.resolveValue(keywordValue, inputData, contextData)))
+                                    .orElseGet(() -> Mono.error(new RuleEvaluationException(
+                                            "No DSL resolver registered for namespace '" + keyResolver + "' in "
+                                                    + dslKeyword)));
                         })
         .collectMap(Tuple2::getT1, Tuple2::getT2);
     }
@@ -48,7 +51,7 @@ public class ReactiveDSLParser {
         List<String> keyList = dslKeywordToResolverValueMap.keySet().stream().collect(Collectors.toList());
         for (int index = 0; index < keyList.size(); index++){
             String key = keyList.get(index);
-            String dslResolveValue = dslKeywordToResolverValueMap.get(key).toString();
+            String dslResolveValue = String.valueOf(dslKeywordToResolverValueMap.get(key));
             expression = expression.replace(key, dslResolveValue);
         }
         return expression;

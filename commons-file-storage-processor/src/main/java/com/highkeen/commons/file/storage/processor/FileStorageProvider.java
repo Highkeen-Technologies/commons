@@ -7,6 +7,7 @@ import com.highkeen.commons.file.storage.processor.impl.FileSystemStorageImpl;
 
 import lombok.AllArgsConstructor;
 
+/** Creates the {@link FileStorage} selected by {@code com.highkeen.commons.file.storage.provider}. */
 @AllArgsConstructor
 @Component
 public class FileStorageProvider {
@@ -14,17 +15,8 @@ public class FileStorageProvider {
 	private FileStorageProviderCnfg fileStorageProviderCnfg;
 
 	public FileStorage getInsatnce() {
-		switch (fileStorageProviderCnfg.getProvider()) {
-		case FILESYSTEM: {
-			return new FileSystemStorageImpl(fileStorageProviderCnfg.getUri());
-			
-		}
-		case AMAZONS3:{
-			throw new RuntimeException();	
-		}
-		default:
-			throw new IllegalArgumentException("Unexpected value: " + fileStorageProviderCnfg.getProvider());
-		}
+		return switch (fileStorageProviderCnfg.getProvider()) {
+		case FILESYSTEM -> new FileSystemStorageImpl(fileStorageProviderCnfg.getUri());
+		};
 	}
-
 }

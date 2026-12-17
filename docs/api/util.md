@@ -13,7 +13,7 @@ Use one or the other, not both.
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-util</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -80,14 +80,14 @@ Optional<String> full = CommonUtil.concatStrings(Optional.of("Asha "), Optional.
 | Method | Description |
 |---|---|
 | `static List<String> getColumns(File file, String sheetName)` | Header names in row 0. |
-| `static List<String> getColumns(File file, int rowNumber, String sheetName)` | Header names in `rowNumber`. Supports `.xlsx` and `.xls`. |
+| `static List<String> getColumns(File file, int rowNumber, String sheetName)` | Header names in `rowNumber` (zero-based). Supports `.xlsx` and `.xls`. |
+
+`sheetName` selects the sheet by name; `null` or empty reads the first sheet. Cells are returned as displayed in Excel (a numeric header `2026` stays `"2026"`). A missing sheet or empty header row throws `IllegalArgumentException` naming the sheet or row.
 
 ```java
-// Any non-empty sheet name currently reads the first sheet (see note below)
 List<String> headers = ExcelUtil.getColumns(new File("/data/members.xlsx"), 0, "Members");
+List<String> first   = ExcelUtil.getColumns(new File("/data/members.xlsx"), null);   // first sheet
 ```
-
-> ⚠️ Sheet selection is inverted: a non-empty `sheetName` reads the **first** sheet; passing `null`/empty fails. See [KNOWN-ISSUES](../KNOWN-ISSUES.md).
 
 ### `FileUploadUtil`
 
@@ -148,7 +148,7 @@ try (PreparedStatement ps = conn.prepareStatement("insert into member(name, sum_
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-util-reactive</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 

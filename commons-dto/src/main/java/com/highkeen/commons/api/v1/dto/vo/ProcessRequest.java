@@ -7,7 +7,6 @@ import com.highkeen.commons.api.v1.dto.constant.ProcessRequestDataSourceType;
 import com.highkeen.commons.api.v1.dto.constant.Status;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

@@ -8,7 +8,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @NoArgsConstructor
-@SuperBuilder
+@SuperBuilder(toBuilder = true)
 public class QueryParameterVO {
 	private String urlPlaceholder;
 	private String alias;
@@ -16,15 +16,4 @@ public class QueryParameterVO {
 	private boolean required;
 	private Object value;
 	
-	public static QueryParameterVOBuilder<?, ?> copy(QueryParameterVO queryParameterVO) {
-		QueryParameterVOBuilder<?, ?> builder=QueryParameterVO.builder();
-		
-		builder
-		.urlPlaceholder(queryParameterVO.getUrlPlaceholder())
-		.alias(queryParameterVO.getAlias())
-		.info(queryParameterVO.getInfo())
-		.required(queryParameterVO.isRequired());
-	
-		return builder;
-	}
 }

@@ -3,18 +3,18 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
                              http://maven.apache.org/maven-v4_0_0.xsd">
 
-
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-security-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 	<artifactId>commons-security-api-client</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen common security api client</name>
+	<name>Highkeen Commons :: Security API Client</name>
+	<description>Feign interceptor that relays the user token or fetches a service token.</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -37,7 +37,6 @@
 			<scope>compile</scope>
 		</dependency>
 
-
 		<!-- https://mvnrepository.com/artifact/org.springframework.security.oauth/spring-security-oauth2 -->
 		<!-- https://mvnrepository.com/artifact/org.springframework.security/spring-security-oauth2-core -->
 		<dependency>
@@ -45,8 +44,6 @@
 			<artifactId>spring-security-oauth2-core</artifactId>
 			<scope>compile</scope>
 		</dependency>
-
-
 
 		<dependency>
 			<groupId>org.springframework.security</groupId>
@@ -58,13 +55,6 @@
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-oauth2-client</artifactId>
 			<scope>compile</scope>
-		</dependency>
-
-
-		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
 		</dependency>
 
 		<dependency>
@@ -80,8 +70,6 @@
 			<artifactId>commons-security-config</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-
-
 
 	</dependencies>
 </project>

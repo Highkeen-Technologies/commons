@@ -6,13 +6,14 @@
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
 	<artifactId>commons-security-util-reactive</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen common security util reactive</name>
+	<name>Highkeen Commons :: Security Util Reactive</name>
+	<description>ReactiveAuditMetadata for attaching the WebFlux caller to Axon commands.</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

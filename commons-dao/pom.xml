@@ -7,16 +7,16 @@
 	<artifactId>commons-dao-parent</artifactId>
 	<packaging>pom</packaging>
 
-	<name>Highkeen common dao parent</name>
-	<description>Highkeen common dao parent</description>
-
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
-	
+
+	<name>Highkeen Commons :: DAO</name>
+	<description>Parent of the persistence base-class modules.</description>
+
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>

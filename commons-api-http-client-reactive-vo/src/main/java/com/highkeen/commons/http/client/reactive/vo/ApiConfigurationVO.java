@@ -9,7 +9,7 @@ import lombok.experimental.SuperBuilder;
 
 @Getter
 @NoArgsConstructor
-@SuperBuilder
+@SuperBuilder(toBuilder = true)
 public class ApiConfigurationVO{
 	
 	private String url;
@@ -21,17 +21,4 @@ public class ApiConfigurationVO{
 	private String httpMethod = "GET";
 	private Object payload;
 	
-	public static ApiConfigurationVOBuilder<?, ?> copy(ApiConfigurationVO apiConfigurationVO) {
-		ApiConfigurationVOBuilder<?, ?> builder=ApiConfigurationVO.builder();
-		
-		builder
-		.url(apiConfigurationVO.getUrl())
-		.alias(apiConfigurationVO.getAlias())
-		.pathVaraibles(apiConfigurationVO.getPathVaraibles())
-		.queryParameters(apiConfigurationVO.getQueryParameters())
-		.response(apiConfigurationVO.getResponse())
-		.payload(apiConfigurationVO.getPayload());
-		
-		return builder;
-	}
 }

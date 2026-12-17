@@ -9,7 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Builder
+@Builder(toBuilder = true)
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -18,14 +18,5 @@ public class ProcessStep {
 	private ProcessRequestStep name;
 	private Status status;
 	
-	public static ProcessStepBuilder copy(ProcessStep processStep) {
-		ProcessStepBuilder builder=ProcessStep.builder();
-		
-		builder
-		.name(processStep.getName())
-		.status(processStep.getStatus());
-	
-		return builder;
-	}
 	
 }

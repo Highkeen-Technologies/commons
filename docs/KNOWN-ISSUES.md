@@ -1,76 +1,29 @@
 # Known issues
 
-Behaviour found while writing the API docs that differs from what the API name or signature suggests. Each entry gives the location, the effect, and a workaround until it is fixed.
+Open issues and limitations. The issues found while writing the API docs (exceptions, validators, `ExcelUtil`, security, HTTP client, rule engine, file storage) have been fixed and are covered by tests. See the module docs in [`docs/api`](api/) for the current behaviour.
 
 ---
 
-## Exceptions
+## Auditing
 
 | Location | Issue | Workaround |
 |---|---|---|
-| `HighkeenDataNotFoundException`, `HighkeenInvalidOperationException`, `HighkeenOperationLockedException`, `HighkeenInternalErrorException` — constructor `(errorCd, message, cause)` | Calls `super(message, cause)`, so `errorCd` is lost and responses have `"code": null`. | Use the `(errorCd, message)` constructor, or `initCause` after construction. |
-| `HttpStatusMap` | `HighkeenInvalidOperationException` and `HighkeenInternalErrorException` are not mapped; both return 400. An internal error arguably should be 500. | Throw a plain `RuntimeException` if you need 500. |
+| `AuditListener` (`commons-dao-jpa`) | Reads the user from `AuditUtil`. Only the Axon event-handler interceptor (`commons-security-util`) fills `AuditUtil`, so entities saved directly from a servlet request get `"NA"` as `rowCreatedBy` / `rowLastUpdatedBy`. | Call `AuditUtil.setCurrentUserId(...)` (for example in a servlet filter) before saving, and set it back to `null` afterwards (the holder is inheritable thread-local). |
 
-## Validators (`commons-base-util`)
+## API naming
 
-| Location | Issue | Workaround |
-|---|---|---|
-| `StringValidator` | When the regex doesn't match, the value is still returned; only `null` is rejected. So `PAN` and `EMAIL` never reject malformed values. | Validate format yourself (`Pattern.matches`). |
-| `EmailValidator` | Pattern is double-escaped (`\\\\b...`), so it would not match real emails even if enforced. | — |
-| `LongDataTypeValidator` | Accepts `Double` instances as-is, **throws** for `Long`/`Integer` instances, returns `false` (not an exception) for unparsable strings. | Pass strings; treat a `Boolean` result as failure. |
-| `DoubleDataTypeValidator` | Returns `false` for unparsable strings instead of throwing. | Treat a `Boolean` result as failure. |
-| `DateDataTypeValidator` | Default pattern `dd-mm-yyyy` uses `mm` (minutes). | Always set `Field.format`, e.g. `dd-MM-yyyy`. |
-| `CurrencyValidator` | Requires the currency symbol in the input (`NumberFormat.getCurrencyInstance`). | Use `DOUBLE` for plain numbers. |
-| `AuditUtil.setUserActivity` | Stores the proc name instead of the argument. | Don't rely on `getUserActivity()`. |
+These names contain typos. Rename them before the first non-snapshot release, since renaming later breaks users.
 
-## Utilities
-
-| Location | Issue | Workaround |
-|---|---|---|
-| `ExcelUtil.getColumns` | Sheet selection inverted: an empty name calls `getSheet(null)` (NPE); a non-empty name reads sheet 0. | Pass any non-empty name to read the first sheet. |
-
-## Security
-
-| Location | Issue | Workaround |
-|---|---|---|
-| `KeycloakRealmRoleConverter`, `KeycloakReactiveRealmRoleConverter` | NPE if the JWT has no `scope` or no `realm_access` claim (e.g. some service-account tokens). | Make sure Keycloak includes both claims. |
-| `R2DBCConfig` | Auditor hard-coded to `"codeflow"`. | Declare your own `@Primary ReactiveAuditorAware` (different bean name). |
-| `FeignClientConfiguration` | Fetches a new client-credentials token on every call (no caching); error message names the wrong property. | — |
-| `HighkeenSecurityContext` in reactive code | Thread-local; Reactor may run the request on a different thread, so `SYSTEM` identity may not be seen by `DelegeteFilterFunction`. | Use a dedicated OAuth2 client-credentials `WebClient` for background jobs. |
-
-## HTTP client
-
-| Location | Issue | Workaround |
-|---|---|---|
-| `HttpClientReactiveUtil.execute` | `payload` is never sent (empty `if` with a TODO). | Use `WebClient` directly for write calls. |
-| `ApiConfigurationVO.copy` | Doesn't copy `httpMethod`, so `APIResponseAggregator` always sends GET. | — |
-| `ResponseVO.path` | `null` → NPE; must be `Optional.empty()`. | Always set it. |
-| Path variables | A `null` value → NPE (`Collectors.toMap`). | Validate inputs before calling. |
-| `APIResponseAggregator.populate` | NPE if template lists are `null` or the `ApiRequestVO` maps are `null`. | Use `List.of()` / `Map.of()`. |
-| `SIMPLE_COLLECTION` | Decodes each element as `List<T>` and has no `onStatus` error mapping. | Prefer `OBJECT` + `path`. |
-
-## Rule engine
-
-| Location | Issue | Workaround |
-|---|---|---|
-| `MVELParser` | Any expression error evaluates to `false` (only logged). A typo makes a rule silently fail. | Unit-test each rule expression. |
-| `ReactiveRuleParser.parseAction` | For non-`Map` input/output the expression isn't executed. | Use `Map`s. |
-| `ReactiveRuleParser.parseCondition` | Logs input and context at INFO on every evaluation (can leak PII into logs). | Raise the logger level for `com.highkeen.commons.rule.engine.helper`. |
-| `ReactiveDSLParser` | Unknown `$(namespace.x)` → `NoSuchElementException`. | Register a resolver for each namespace you use. |
-| `ReactiveInferenceEngine` | Mutates `RuleCondition.status`; sharing cached `RuleCondition` objects across concurrent runs races. | Create new instances in `getRuleConditions()`. |
-
-## File storage
-
-| Location | Issue | Workaround |
-|---|---|---|
-| `FileSystemStorageImpl.read` | Returns `null`. | Use `readAsInputStream`. |
-| `FileStorageProvider` | `AMAZONS3` throws `RuntimeException`. | — |
-| `ExcelFileWriterImpl` | `Integer`, `Long`, `BigDecimal` values are written as blank cells. | Convert to `Double`/`String`. |
-| `ExcelParserImpl` | Special-cases a column named `MOBILE_NO`; other numeric IDs become `Double` (e.g. `9.87654321E9`). | Format such columns as text in Excel. |
+| Name | Module |
+|---|---|
+| `FileStorageProvider.getInsatnce()` | `commons-file-storage-processor` |
+| `FileStorage.createOuputStream(...)` | `commons-file-storage-processor` |
+| `DelegeteFilterFunction` | `commons-security-reactive-api-client` |
+| `ReactiveAPiExceptionHelper.errorDeligator(...)` | `commons-api-client-exception-handler-reactive` |
 
 ## Build / structure
 
 | Location | Issue |
 |---|---|
-| All modules | No Spring Boot auto-configuration; consumers must component-scan `com.highkeen.commons`. |
-| Tests | Only `DateUtilTest` and `MVELParserTest` exist. The HTTP client, rule engine, validators, DAO criteria and file parsers/writers have no tests. |
+| All modules | No Spring Boot auto-configuration, except the Axon audit setup in `commons-security-util`. Consumers must component-scan `com.highkeen.commons`. |
+| Tests | DAO base classes and criteria builders (JPA, Mongo, Elasticsearch, R2DBC), the CSV parser and writer, and the Keycloak admin client have no tests. |

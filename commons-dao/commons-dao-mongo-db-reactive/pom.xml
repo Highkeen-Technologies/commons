@@ -7,17 +7,15 @@
 	<parent>
 		<groupId>com.highkeen.commons</groupId>
 		<artifactId>commons-dao-parent</artifactId>
-		<version>0.0.1-SNAPSHOT</version>
+		<version>0.1.0-SNAPSHOT</version>
 		<relativePath>../pom.xml</relativePath>
 	</parent>
-
 
 	<artifactId>commons-dao-mongo-db-reactive</artifactId>
 	<packaging>jar</packaging>
 
-	<name>Highkeen commons dao mongo db reactive</name>
-
-
+	<name>Highkeen Commons :: DAO MongoDB Reactive</name>
+	<description>Reactive MongoDB repository base with pagination.</description>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -34,11 +32,6 @@
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>junit</groupId>
-			<artifactId>junit</artifactId>
-			<scope>test</scope>
-		</dependency>
 
 		<dependency>
 			<groupId>com.highkeen.commons</groupId>
@@ -50,13 +43,11 @@
 			<artifactId>commons-dao-mongo-db-commons</artifactId>
 		</dependency>
 
-
 		<dependency>
 			<groupId>io.projectreactor</groupId>
 			<artifactId>reactor-core</artifactId>
 			<scope>compile</scope>
 		</dependency>
-
 
 	</dependencies>
 

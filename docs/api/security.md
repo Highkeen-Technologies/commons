@@ -79,7 +79,7 @@ Both resource-server modules turn a Keycloak JWT into Spring authorities as foll
 
 | JWT content | Authority |
 |---|---|
-| `scope: "openid email"` | `SCOPE_openid`, `SCOPE_email` |
+| `scope: "openid email"` (or a JSON list) | `SCOPE_openid`, `SCOPE_email` |
 | `realm_access.roles: ["CLAIM_APPROVER"]` | `CLAIM_APPROVER` (no `ROLE_` prefix) |
 | `resource_access.policy-service.roles: ["policy:write"]` *(only clients listed in `resource-server-clients`)* | `policy:write` |
 
@@ -91,7 +91,7 @@ Because there is no `ROLE_` prefix, use `hasAuthority(...)`, not `hasRole(...)`:
 @PreAuthorize("hasAuthority('CLAIM_APPROVER')")
 ```
 
-> The token **must** contain `scope` and `realm_access` claims; otherwise the converter throws a `NullPointerException` and the request is rejected.
+Missing claims are skipped, so a service-account token without `scope` or `realm_access` still authenticates (with fewer authorities). Duplicate authorities are removed. The mapping lives in `KeycloakRoles.authorities(claims, clients)` (`commons-security-config`) if you need it elsewhere.
 
 ---
 
@@ -101,7 +101,7 @@ Because there is no `ROLE_` prefix, use `hasAuthority(...)`, not `hasRole(...)`:
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-security</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -163,7 +163,7 @@ if (!UserMetaDataContextHolder.isCurrentUserAllowedToExecuteOperationByUserType(
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-reactive-security</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -216,7 +216,7 @@ Adds a Feign `RequestInterceptor` that sets `Authorization: Bearer <token>`:
 | Situation | Token used |
 |---|---|
 | No `ClientRegistrationRepository` bean | The current request's JWT (relay) |
-| `ClientRegistrationRepository` present and `HighkeenSecurityContext.getCurrentIdentityType() == SYSTEM` | A fresh client-credentials token for `default-client-registration-id` (fetched on every call, no caching) |
+| `ClientRegistrationRepository` present and `HighkeenSecurityContext.getCurrentIdentityType() == SYSTEM` | A client-credentials token for `default-client-registration-id`, cached and renewed 30 seconds before it expires |
 | `ClientRegistrationRepository` present, identity `USER`/unset | The current request's JWT (relay) |
 
 ```yaml
@@ -263,7 +263,7 @@ try {
 | Situation | Token used |
 |---|---|
 | No client registration repository | Current user's JWT (`ServerBearerExchangeFilterFunction`) |
-| Registration repository present, `HighkeenSecurityContext` identity = `SYSTEM` | Client-credentials token for `default-client-registration-id` |
+| Registration repository present and identity `SYSTEM` (see `ReactiveIdentity` below) | Client-credentials token for `default-client-registration-id`, cached and renewed 30 seconds before it expires |
 | Registration repository present, otherwise | Current user's JWT |
 
 ```java
@@ -282,7 +282,15 @@ class MemberGateway {
 }
 ```
 
-> `HighkeenSecurityContext` is thread-local and Reactor may switch threads, so setting `SYSTEM` identity in reactive code is unreliable. For background reactive jobs, prefer a dedicated `WebClient` configured with Spring's `ServerOAuth2AuthorizedClientExchangeFilterFunction`.
+In reactive code, set the identity on the Reactor context with `ReactiveIdentity.asSystem(...)` (package `com.highkeen.commons.reactive.client.filter`). Unlike the thread-local `HighkeenSecurityContext`, it follows the pipeline across thread switches:
+
+```java
+// A scheduled job with no user: call as the service itself
+Mono<MemberDto> member = ReactiveIdentity.asSystem(memberGateway.get(memberId));
+Flux<ClaimDto> claims  = ReactiveIdentity.asSystem(claimGateway.findOpen());
+```
+
+When the Reactor context has no identity, the filter falls back to `HighkeenSecurityContext`, then to `USER`.
 
 `DelegeteFilterFunction` is the filter that switches between the two strategies; reuse it if you build your own `WebClient`.
 

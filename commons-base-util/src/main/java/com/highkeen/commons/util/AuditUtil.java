@@ -35,7 +35,7 @@ public class AuditUtil {
 	}
 
 	public static void setUserActivity(Object userActivity) {
-		AuditUtil.userActivity.set(procName);
+		AuditUtil.userActivity.set(userActivity);
 	}
 
 }
