@@ -19,7 +19,6 @@ import org.keycloak.admin.client.Keycloak;
 import org.keycloak.authorization.client.AuthzClient;
 import org.keycloak.representations.AccessTokenResponse;
 import org.keycloak.representations.idm.UserRepresentation;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
@@ -49,8 +48,7 @@ class KeycloakConfigurationTest {
 		settings.setClientSecret("s3cret");
 		settings.setUsername("admin");
 		settings.setPassword("admin-pass");
-		configuration = new KeycloakConfiguration();
-		ReflectionTestUtils.setField(configuration, "keyCloakSettings", settings);
+		configuration = new KeycloakConfiguration(settings);
 	}
 
 	@AfterEach

@@ -4,8 +4,8 @@ Open issues and limitations. The issues found while writing the API docs (except
 
 ---
 
-## Build / structure
+## Open
 
 | Location | Issue |
 |---|---|
-| All modules | No Spring Boot auto-configuration, except the Axon audit setup in `commons-security-util`. Consumers must component-scan `com.highkeen.commons`. |
+| Jackson | The library uses Jackson 2 (`com.fasterxml.jackson`) and brings in `spring-boot-jackson2`, so Spring Boot auto-configures a Jackson 2 `ObjectMapper` next to its default Jackson 3 `JsonMapper`. `spring-boot-jackson2` is deprecated in Spring Boot 4. `PageModule`, `JsonUtil`, `JsonValidator` and the load-balanced `WebClient.Builder` should move to Jackson 3 (`tools.jackson`) before Spring Boot drops Jackson 2. |

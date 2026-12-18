@@ -10,7 +10,7 @@ Keycloak / OAuth2 support for Highkeen services. Sub-modules of `commons-securit
 | Put the JWT user on Axon commands/events | `commons-security-util` (automatic) | `commons-security-util-reactive` (`ReactiveAuditMetadata`) |
 | Keycloak admin / authz clients | `commons-security-keycloak` | `commons-security-keycloak` |
 
-All are wired through component scanning of `com.highkeen.commons` (see the [README](../../README.md#2-enable-component-scanning)).
+All are Spring Boot auto-configuration: add the dependency and the beans below are created (see the [README](../../README.md#2-auto-configuration)). Each bean backs off when you declare your own of the same type.
 
 ---
 
@@ -105,12 +105,15 @@ Missing claims are skipped, so a service-account token without `scope` or `realm
 </dependency>
 ```
 
-`WebSecurityConfiguration` provides:
+`WebSecurityConfiguration` (auto-configuration, servlet web apps) provides:
 
-- `SecurityFilterChain` (`@ConditionalOnMissingBean`) — JWT resource server, every request authenticated.
-- `WebSecurityCustomizer` (`@ConditionalOnMissingBean`) — `ignore-paths` bypass the security filter chain entirely.
-- `JwtDecoder` from `spring.security.oauth2.resourceserver.jwt.issuer-uri`.
+- `SecurityFilterChain` — JWT resource server, every request authenticated.
+- `WebSecurityCustomizer` — `ignore-paths` bypass the security filter chain entirely.
+- `JwtDecoder` from `spring.security.oauth2.resourceserver.jwt.issuer-uri`, with `preferred_username` as `sub`. It reads the issuer's metadata at startup, so Keycloak must be reachable.
+- `JwtAuthenticationConverter` that maps Keycloak roles (see above).
 - `@EnableMethodSecurity(prePostEnabled, securedEnabled, jsr250Enabled)`.
+
+It runs before Spring Boot's own security auto-configuration, so Boot's default login and filter chain back off. The filter chain needs a `JwtDecoder`: without `issuer-uri` (and without your own decoder) it is not created and Spring Boot's default security stays in place. Declare your own `SecurityFilterChain`, `JwtDecoder` or `JwtAuthenticationConverter` to replace one piece.
 
 ```yaml
 spring:
@@ -167,10 +170,13 @@ if (!UserMetaDataContextHolder.isCurrentUserAllowedToExecuteOperationByUserType(
 </dependency>
 ```
 
-`SecurityConfig` (`@EnableWebFluxSecurity`, `@EnableReactiveMethodSecurity`) provides:
+`SecurityConfig` (auto-configuration, reactive web apps; `@EnableWebFluxSecurity`, `@EnableReactiveMethodSecurity`) provides:
 
 - `SecurityWebFilterChain` — JWT resource server; `ignore-paths` → `permitAll()`; everything else authenticated; CSRF disabled.
 - `ReactiveJwtDecoder` from `spring.security.oauth2.resourceserver.jwt.issuer-uri`, with `preferred_username` as `sub`.
+- `ReactiveJwtAuthenticationConverter` that maps Keycloak roles.
+
+As in the servlet module, it runs before Spring Boot's security auto-configuration, needs a `ReactiveJwtDecoder` for the filter chain, and each bean can be replaced by your own.
 
 ```java
 @RestController
@@ -255,9 +261,9 @@ try {
 
 ## commons-security-reactive-api-client (WebClient)
 
-`WebClientConfiguration` provides:
+`WebClientConfiguration` (auto-configuration) provides:
 
-- `@LoadBalanced WebClient.Builder` using the application `ObjectMapper` (so `PageModule`/`Jdk8Module` apply) — service names like `http://member-service` resolve through Spring Cloud LoadBalancer.
+- `@LoadBalanced WebClient.Builder` (prototype: each injection point gets its own builder) using the application `ObjectMapper` (so `PageModule`/`Jdk8Module` apply) — service names like `http://member-service` resolve through Spring Cloud LoadBalancer.
 - `WebClient` bean whose filter chooses the token:
 
 | Situation | Token used |
@@ -298,7 +304,7 @@ When the Reactor context has no identity, the filter falls back to `HighkeenSecu
 
 ## commons-security-keycloak
 
-`KeycloakConfiguration` creates Keycloak beans from `KeyCloakSettings` (`com.highkeen.commons.security.keycloak.*`):
+`KeycloakConfiguration` (auto-configuration) creates Keycloak beans from `KeyCloakSettings` (`com.highkeen.commons.security.keycloak.*`). It is active only when `host` is set, so services that never call the Keycloak admin API need no settings:
 
 | Bean | Description |
 |---|---|

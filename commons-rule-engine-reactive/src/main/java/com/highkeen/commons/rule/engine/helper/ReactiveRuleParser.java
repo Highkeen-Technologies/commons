@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
@@ -14,7 +13,6 @@ import reactor.core.publisher.Mono;
  * MVEL expression with the variables {@code input} (and {@code output} for actions).
  */
 @Slf4j
-@Component
 public class ReactiveRuleParser<T, O> {
 
 	@Autowired

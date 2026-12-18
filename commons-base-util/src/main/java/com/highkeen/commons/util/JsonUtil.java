@@ -1,19 +1,22 @@
 package com.highkeen.commons.util;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.extern.slf4j.Slf4j;
 
-@Component
+/**
+ * Converts between objects and JSON with the application's Jackson {@code ObjectMapper}. Errors are logged and
+ * {@code null} is returned. Auto-configured as a bean by {@code HighkeenJacksonAutoConfiguration}.
+ */
 @Slf4j
 public class JsonUtil {
 
-	@Autowired
-	private ObjectMapper objectMapper;
+	private final ObjectMapper objectMapper;
+
+	public JsonUtil(ObjectMapper objectMapper) {
+		this.objectMapper = objectMapper;
+	}
 	
 	
 	public Object convertHierarchyToJSON(String  json, Class<?> clazz) {

@@ -21,7 +21,7 @@ Also re-exports `commons-dto`, `commons-base-util` and `commons-exception`.
 
 ### Global exception handlers (servlet)
 
-Package `com.highkeen.commons.util.rest.exception.handler`. All are `@ControllerAdvice` beans, active once `com.highkeen.commons.util.rest` is component-scanned.
+Package `com.highkeen.commons.util.rest.exception.handler`. All are `@ControllerAdvice` beans, auto-configured in servlet web applications. Declare your own bean of a handler's type to replace it.
 
 | Handler | Handles | Response |
 |---|---|---|
@@ -91,7 +91,7 @@ List<String> first   = ExcelUtil.getColumns(new File("/data/members.xlsx"), null
 
 ### `FileUploadUtil`
 
-`@Component`; requires property `value.from.file` (target directory).
+Auto-configured when the property `value.from.file` (target directory) is set.
 
 | Method | Description |
 |---|---|
@@ -167,7 +167,7 @@ Package `com.highkeen.commons.util.reactive.rest.exception.handler`. A WebFlux `
 | `AccessDeniedException` | 401 | `ERR-07` / Unauthorized |
 | anything else | 500 | `ERR-08` / Internal server error |
 
-Enable by component-scanning `com.highkeen.commons.util.reactive`. No code is needed in handlers — just emit errors:
+Auto-configured in reactive web applications; it replaces Spring Boot's default WebFlux error handler. No code is needed in handlers — just emit errors:
 
 ```java
 @GetMapping("/claims/{id}")

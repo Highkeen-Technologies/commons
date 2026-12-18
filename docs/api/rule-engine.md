@@ -10,7 +10,7 @@
 </dependency>
 ```
 
-Package root: `com.highkeen.commons.rule.engine`. Component-scan this package — the engine's parsers and resolvers are Spring beans.
+Package root: `com.highkeen.commons.rule.engine`. The engine's parsers, the keyword resolver and `ReactiveRuleEngine` are auto-configured. Your engines (`ReactiveInferenceEngine` subclasses) and `ReactiveDSLResolver`s are your own beans, as in the examples below.
 
 ---
 
@@ -54,7 +54,7 @@ Extend it once per rule set. `T` = input type, `O` = output type. The subclass *
 
 ### `ReactiveRuleEngine`
 
-`@Component` façade.
+Auto-configured façade.
 
 | Method | |
 |---|---|
@@ -207,7 +207,7 @@ Rules for DSL keywords:
 
 ### `ReactiveDSLKeywordResolver`
 
-`@Component` that collects all `ReactiveDSLResolver` beans.
+Auto-configured bean that collects all `ReactiveDSLResolver` beans (none is fine).
 
 | Method | |
 |---|---|

@@ -3,12 +3,10 @@ package com.highkeen.commons.rule.engine.helper;
 import java.util.Map;
 
 import org.mvel2.MVEL;
-import org.springframework.stereotype.Component;
 
 import com.highkeen.commons.rule.engine.RuleEvaluationException;
 
 /** Evaluates MVEL expressions. Errors are thrown as {@link RuleEvaluationException}, never swallowed. */
-@Component
 public class MVELParser {
 
 	/**

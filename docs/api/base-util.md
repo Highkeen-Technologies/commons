@@ -217,7 +217,7 @@ long end   = DateUtil.millisOfEndOfTheDay(now);
 
 ## `JsonUtil`
 
-Spring `@Component` wrapping the application `ObjectMapper`. Errors are logged and `null` is returned.
+Auto-configured bean wrapping the application `ObjectMapper`. Errors are logged and `null` is returned.
 
 | Method | Description |
 |---|---|
@@ -283,7 +283,7 @@ try {
 
 | Class | Description |
 |---|---|
-| `JacksonConfiguration` | `@Configuration` that registers `PageModule` and `Jdk8Module` on the application `ObjectMapper` (picked up by component scanning). |
+| `HighkeenJacksonAutoConfiguration` | Auto-configuration that declares `PageModule` as a bean; Spring Boot adds it to the application's Jackson 2 `ObjectMapper` (Boot already registers `Jdk8Module`). Also provides `JsonUtil`. |
 | `PageModule` / `PageDeserializer` | Lets Jackson deserialize Spring Data `Page<T>` JSON (`content`, `number`, `size`, `totalElements`) into `PageImpl<T>`. |
 
 Useful when one service returns a `Page` and another consumes it:
@@ -295,7 +295,7 @@ Mono<Page<MemberDto>> page = webClient.get()
         .bodyToMono(new ParameterizedTypeReference<Page<MemberDto>>() {});
 ```
 
-Without component scanning, register manually: `objectMapper.registerModule(new PageModule());`
+For an `ObjectMapper` you create yourself: `objectMapper.registerModule(new PageModule());`
 
 ---
 

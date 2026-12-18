@@ -1,12 +1,12 @@
 package com.highkeen.commons.client.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -29,23 +29,31 @@ import com.highkeen.commons.security.dto.AccessTokenResponse;
 import feign.RequestInterceptor;
 import lombok.extern.slf4j.Slf4j;
 
+/**
+ * Auto-configuration that adds the caller's token to every Feign request. With a {@code ClientRegistrationRepository}
+ * (Spring OAuth2 client), calls made as the service ({@code IdentityType.SYSTEM}) use a cached client-credentials
+ * token for {@code com.highkeen.commons.security.config.default-client-registration-id}; otherwise the current user's
+ * JWT is forwarded.
+ */
 @Slf4j
-@Configuration(enforceUniqueMethods = false)
+@AutoConfiguration(afterName = "org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientAutoConfiguration")
 @ConditionalOnClass(FeignClient.class)
-@Order(1)
 public class FeignClientConfiguration {
-	
+
 	private static final String B="Bearer ";
-	
-	@Autowired(required = false)
-	private SecurityConfigProperty securityConfigProperty;
+
+	private final SecurityConfigProperty securityConfigProperty;
+
+	public FeignClientConfiguration(ObjectProvider<SecurityConfigProperty> securityConfigProperty) {
+		this.securityConfigProperty = securityConfigProperty.getIfAvailable();
+	}
 
 	private final ClientCredentialsTokenCache tokenCache = new ClientCredentialsTokenCache();
 
 	@Bean
 	@Order(1)
-	@ConditionalOnMissingBean(value = {ClientRegistrationRepository.class})
-	public RequestInterceptor requestInterceptor() {
+	@ConditionalOnMissingBean(ClientRegistrationRepository.class)
+	public RequestInterceptor bearerTokenRelayInterceptor() {
 		return template -> {
 			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 			 log.debug("no ClientRegistrationRepository.class");
@@ -59,8 +67,8 @@ public class FeignClientConfiguration {
 		
 	@Bean
 	@Order(1)
-	@ConditionalOnBean(value = ClientRegistrationRepository.class)
-	public RequestInterceptor requestInterceptor(ClientRegistrationRepository clientRegistrations) {
+	@ConditionalOnBean(ClientRegistrationRepository.class)
+	public RequestInterceptor clientCredentialsInterceptor(ClientRegistrationRepository clientRegistrations) {
 		if(securityConfigProperty==null || StringUtils.isEmpty(securityConfigProperty.getDefaultClientRegistrationId())){
 			throw new IllegalStateException("com.highkeen.commons.security.config.default-client-registration-id is not set");
 		}

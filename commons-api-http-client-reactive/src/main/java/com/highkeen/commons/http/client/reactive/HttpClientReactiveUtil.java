@@ -10,7 +10,6 @@ import org.reactivestreams.Publisher;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatusCode;
-import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClient.RequestBodySpec;
 import org.springframework.web.reactive.function.client.WebClient.RequestHeadersSpec;
@@ -27,7 +26,6 @@ import io.restassured.path.json.JsonPath;
 import lombok.AllArgsConstructor;
 
 /** Executes an API call described by an {@link ApiConfigurationVO}. */
-@Component
 @AllArgsConstructor
 public class HttpClientReactiveUtil {
 

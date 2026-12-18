@@ -123,7 +123,7 @@ public class PlanEntity extends AbstractBaseEntity<String> {
 }
 ```
 
-`AuditListener` (`@PrePersist` / `@PreUpdate`) fills the audit columns: the user from [`HighkeenAuditor`](#who-is-recorded--highkeenauditor) (so a plain `repository.save(...)` in a REST controller records the logged-in user), the process name from `AuditUtil.getProcName()` (default `"Manual"`). The listener is a Spring bean named `adl`, so `com.highkeen.commons.dao.jpa` must be component-scanned.
+`AuditListener` (`@PrePersist` / `@PreUpdate`) fills the audit columns: the user from [`HighkeenAuditor`](#who-is-recorded--highkeenauditor) (so a plain `repository.save(...)` in a REST controller records the logged-in user), the process name from `AuditUtil.getProcName()` (default `"Manual"`). The listener is attached with `@EntityListeners` on `AbstractBaseEntity`, so it needs no Spring configuration.
 
 ### Repository — `AbstractBaseEntityRepository<T, ID>`
 
@@ -188,11 +188,10 @@ public class MemberEntity extends AbstractReactiveBaseEntity<String> {
 }
 ```
 
-Audit columns use Spring Data `@CreatedBy`/`@CreatedDate`/... and are filled by R2DBC auditing. `R2DBCConfig` enables `@EnableR2dbcAuditing` with a bean `highkeenReactiveAuditorAware` (`HighkeenAuditor.reactiveAuditorAware()`): the authenticated user from the reactive security context, or `"NA"`. To use a different auditor, declare your own and mark it `@Primary`:
+Audit columns use Spring Data `@CreatedBy`/`@CreatedDate`/... and are filled by R2DBC auditing. `R2DBCConfig` (auto-configuration) enables `@EnableR2dbcAuditing` with a bean `highkeenReactiveAuditorAware` (`HighkeenAuditor.reactiveAuditorAware()`): the authenticated user from the reactive security context, or `"NA"`. If your application already has `@EnableR2dbcAuditing`, the library's auditing backs off. To use a different auditor, declare your own `ReactiveAuditorAware` bean; it replaces the library's:
 
 ```java
 @Bean
-@Primary
 ReactiveAuditorAware<String> orgAwareAuditor() {
     return () -> UserMetaDataContextHolderReactive.getUserMetaData()
             .map(u -> u.getOrgCode() + "/" + u.getUserName());
@@ -247,7 +246,7 @@ Ready-made entity (`@Table`) for the bulk-upload pipeline: `id`, `prospectId`, `
 | Class | Description |
 |---|---|
 | `AbstractBaseDocument<PK>` | Base document with audit fields (`@CreatedBy` etc.) and `active`. Package `com.highkeen.commons.dao.mongodb.domain`. |
-| `MongoDBConfig` | Declares a `MongoTransactionManager` so `@Transactional` works (requires a replica set). |
+| `MongoDBConfig` | Auto-configuration that declares a `MongoTransactionManager` (blocking driver) or `ReactiveMongoTransactionManager` (reactive driver) so `@Transactional` works. Off by default, because MongoDB transactions need a replica set: enable with `com.highkeen.commons.dao.mongodb.transactions.enabled=true`. |
 
 The library doesn't switch on Mongo auditing (it would clash with an app that already does). Enable it in your app and use `HighkeenAuditor` so documents record users the same way as JPA:
 

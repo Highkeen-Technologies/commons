@@ -129,23 +129,31 @@ Pick **either** the servlet or the reactive flavour of a feature — not both:
 | Outbound auth for service calls | `commons-security-api-client` (Feign) | `commons-security-reactive-api-client` (WebClient) |
 | Axon 5 audit metadata ([axon.md](docs/api/axon.md)) | `commons-security-util` (automatic) | `commons-security-util-reactive` (`ReactiveAuditMetadata`) |
 
-### 2. Enable component scanning
+### 2. Auto-configuration
 
-Apart from `commons-security-util` (see below), the libraries **do not ship Spring Boot auto-configuration** (`AutoConfiguration.imports`). Their `@Component` / `@Configuration` classes are only picked up if your application scans the `com.highkeen.commons` package:
+Every module ships Spring Boot auto-configuration (`META-INF/spring/...AutoConfiguration.imports`). Adding the dependency is enough: no `scanBasePackages`, no `@Import`. Each bean backs off (`@ConditionalOnMissingBean`) when you declare your own of the same type.
 
-```java
-@SpringBootApplication(scanBasePackages = {
-        "com.highkeen.myservice",
-        "com.highkeen.commons"          // or narrower, e.g. "com.highkeen.commons.http.client.reactive"
-})
-public class MyServiceApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(MyServiceApplication.class, args);
-    }
-}
-```
+| Module | Auto-configures | Active when |
+|---|---|---|
+| `commons-base-util` | `PageModule` on the Jackson 2 `ObjectMapper`, `JsonUtil` | always (`JsonUtil` needs an `ObjectMapper`) |
+| `commons-util` | `@ControllerAdvice` exception handlers; `FileUploadUtil` | servlet web app; `FileUploadUtil` when `value.from.file` is set |
+| `commons-util-reactive` | `HighkeenReactiveExceptionHandler` (replaces Boot's WebFlux error handler) | reactive web app |
+| `commons-generator` | `CodeGenerationUtil` | always |
+| `commons-api-http-client-reactive` | `HttpClientReactiveUtil`, `APIResponseAggregator` | always |
+| `commons-rule-engine-reactive` | parsers, `ReactiveDSLKeywordResolver`, `ReactiveRuleEngine` | always |
+| `commons-file-storage-processor` | `FileStorageProviderConfig`, `FileStorageProvider` | always (the storage is created on first use) |
+| `commons-dao-jpa` | nothing: `AuditListener` is a JPA entity listener | — |
+| `commons-dao-rdbms-reactive` | `@EnableR2dbcAuditing` + `highkeenReactiveAuditorAware` | always; backs off if you enable R2DBC auditing yourself |
+| `commons-dao-mongo-db-commons` | `MongoTransactionManager` / `ReactiveMongoTransactionManager` | `com.highkeen.commons.dao.mongodb.transactions.enabled=true` (needs a replica set) |
+| `commons-security-config` | `SecurityConfigProperty` | always |
+| `commons-security` | Keycloak JWT `SecurityFilterChain`, `JwtDecoder`, method security | servlet web app with a `JwtDecoder` (from `spring.security.oauth2.resourceserver.jwt.issuer-uri` or your own) |
+| `commons-reactive-security` | Keycloak JWT `SecurityWebFilterChain`, `ReactiveJwtDecoder`, method security | reactive web app with a `ReactiveJwtDecoder` (same as above) |
+| `commons-security-keycloak` | Keycloak admin client, `AuthzClient` | `com.highkeen.commons.security.keycloak.host` is set |
+| `commons-security-api-client` | Feign `RequestInterceptor` that adds tokens | Feign on the classpath |
+| `commons-security-reactive-api-client` | load-balanced `WebClient.Builder`, token-forwarding `WebClient` | always |
+| `commons-security-util` | Axon audit metadata and command validation | Axon on the classpath |
 
-Scanning only the sub-packages you need avoids pulling in configuration you did not ask for. `commons-security-util` needs no scanning: its Axon setup is Spring Boot auto-configuration that activates when Axon is on the classpath.
+To switch one off, exclude it, for example `spring.autoconfigure.exclude=com.highkeen.commons.generator.autoconfigure.GeneratorAutoConfiguration`. Run with `--debug` to see which ones matched and why.
 
 ### 3. Typical stacks
 

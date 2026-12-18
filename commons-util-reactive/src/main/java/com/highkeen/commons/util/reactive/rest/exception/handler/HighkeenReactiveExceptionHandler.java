@@ -12,7 +12,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.codec.ServerCodecConfigurer;
-import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.server.RequestPredicates;
 import org.springframework.web.reactive.function.server.RouterFunction;
@@ -28,7 +27,6 @@ import com.highkeen.commons.util.business.exception.HighkeenException;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 
-@Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @Slf4j
 public class HighkeenReactiveExceptionHandler extends AbstractErrorWebExceptionHandler {

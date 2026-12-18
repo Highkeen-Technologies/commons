@@ -2,7 +2,6 @@ package com.highkeen.commons.dao.jpa.domain.util;
 
 import java.util.Optional;
 
-import org.springframework.stereotype.Component;
 
 import com.highkeen.commons.dao.domain.audit.HighkeenAuditor;
 import com.highkeen.commons.dao.jpa.domain.AbstractBaseEntity;
@@ -18,10 +17,11 @@ import jakarta.persistence.PreUpdate;
  * Fills the audit columns of {@link AbstractBaseEntity} on insert and update. The user comes from
  * {@link HighkeenAuditor#current()}: {@code AuditUtil} (Axon event handlers, batch jobs), then the logged-in user,
  * then {@code "NA"}. The process name comes from {@code AuditUtil.getProcName()}, default {@code "Manual"}.
+ * <p>
+ * Registered on {@link AbstractBaseEntity} with {@code @EntityListeners}; it needs no Spring bean.
  *
  * @author SAMIK ROY
  */
-@Component("adl")
 public class AuditListener {
 
 	/**

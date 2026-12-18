@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 import com.highkeen.commons.rule.engine.RuleEvaluationException;
 import com.highkeen.commons.rule.engine.dsl.DSLPatternUtil;
@@ -17,7 +16,6 @@ import reactor.core.publisher.Mono;
 import reactor.util.function.Tuple2;
 
 @Slf4j
-@Service
 public class ReactiveDSLParser {
 
     @Autowired

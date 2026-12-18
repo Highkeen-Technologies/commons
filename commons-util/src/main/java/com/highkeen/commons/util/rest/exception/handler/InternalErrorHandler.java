@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -16,7 +15,6 @@ import com.highkeen.commons.util.DateUtil;
 import com.highkeen.commons.util.rest.api.model.ResponseMessage;
 
 @ControllerAdvice
-@RestController
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class InternalErrorHandler extends ResponseEntityExceptionHandler {
 	private static final Logger LOGGER = LoggerFactory.getLogger(InternalErrorHandler.class);

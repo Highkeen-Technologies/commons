@@ -7,9 +7,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
-@Component
 public class ReactiveDSLKeywordResolver {
 	private final Map<String, ReactiveDSLResolver> DSLKEYWORDRESOLVERMAP;
 	private final Map<String, List<ReactiveDSLResolverMetaData>> REACTIVERESOLVERMETADATAGROUP;

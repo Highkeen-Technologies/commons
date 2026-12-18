@@ -1,7 +1,6 @@
 package com.highkeen.commons.file.storage.processor.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.Configuration;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -27,7 +26,6 @@ import lombok.Setter;
 @Getter
 @Setter
 @ConfigurationProperties(prefix = "com.highkeen.commons.file.storage")
-@Configuration
 public class FileStorageProviderConfig {
 
 	private Provider provider;

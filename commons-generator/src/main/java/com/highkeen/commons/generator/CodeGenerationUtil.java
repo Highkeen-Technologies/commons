@@ -1,14 +1,17 @@
 package com.highkeen.commons.generator;
 
-import java.util.Random;
-
-import org.springframework.stereotype.Component;
+import java.security.SecureRandom;
 
 import lombok.extern.slf4j.Slf4j;
 
-@Component
+/**
+ * Generates codes such as {@code PL036172}: a prefix and six random digits from {@link SecureRandom}. Auto-configured
+ * as a bean by {@code GeneratorAutoConfiguration}.
+ */
 @Slf4j
 public class CodeGenerationUtil {
+
+	private static final SecureRandom RANDOM = new SecureRandom();
 
 	public String getCode(String prefix) {
 		return String.join("", prefix,generateCode(6));
@@ -16,11 +19,10 @@ public class CodeGenerationUtil {
 
 	private String generateCode(int len) {
 		String numbers = "0123456789";
-		Random random = new Random();
 		char[] otp = new char[len];
 		for (int i = 0; i < len; i++)
 		{
-			otp[i] =numbers.charAt(random.nextInt(numbers.length()));
+			otp[i] =numbers.charAt(RANDOM.nextInt(numbers.length()));
 		}
 		return new String(otp);
 	}

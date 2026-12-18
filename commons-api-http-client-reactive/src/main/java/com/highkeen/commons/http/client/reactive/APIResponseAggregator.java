@@ -4,9 +4,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import com.highkeen.commons.http.client.reactive.vo.ApiConfigurationVO;
 import com.highkeen.commons.http.client.reactive.vo.ApiRequestVO;
 import com.highkeen.commons.http.client.reactive.vo.ApiRequestWithIdentity;
@@ -17,11 +14,14 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.util.function.Tuple2;
 
-@Component
+/** Calls several configured APIs in parallel and collects the results by API id. */
 public class APIResponseAggregator {
 
-	@Autowired
-	private HttpClientReactiveUtil httpClientReactiveUtil;
+	private final HttpClientReactiveUtil httpClientReactiveUtil;
+
+	public APIResponseAggregator(HttpClientReactiveUtil httpClientReactiveUtil) {
+		this.httpClientReactiveUtil = httpClientReactiveUtil;
+	}
 	
 	@SuppressWarnings("unchecked")
 	public Mono<Map<String, Object>> getResponse(List<ApiRequestWithIdentity> apiRequestWithIdentities){

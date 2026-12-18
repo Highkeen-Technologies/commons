@@ -152,11 +152,8 @@ class HttpClientReactiveUtilTest {
 	}
 
 	@Test
-	void aggregatorToleratesNullListsAndMaps() throws Exception {
-		APIResponseAggregator aggregator = new APIResponseAggregator();
-		var field = APIResponseAggregator.class.getDeclaredField("httpClientReactiveUtil");
-		field.setAccessible(true);
-		field.set(aggregator, client);
+	void aggregatorToleratesNullListsAndMaps() {
+		APIResponseAggregator aggregator = new APIResponseAggregator(client);
 
 		var template = ApiConfigurationVO.builder().url(baseUrl + "/plans").response(object("total")).build();
 		var request = ApiRequestWithIdentity.builder().apiId("PLANS").apiConfigurationVO(template)

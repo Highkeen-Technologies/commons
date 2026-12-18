@@ -21,15 +21,7 @@
 
 ## Setup
 
-Both classes are Spring `@Component`s in `com.highkeen.commons.http.client.reactive`. They need a `WebClient` bean — normally the load-balanced, token-relaying one from [`commons-security-reactive-api-client`](security.md#commons-security-reactive-api-client-webclient):
-
-```java
-@SpringBootApplication(scanBasePackages = {
-        "com.highkeen.myservice",
-        "com.highkeen.commons.http.client.reactive",
-        "com.highkeen.commons.reactive.client"})
-public class MyServiceApplication { }
-```
+Both classes are auto-configured beans: add the dependency and inject them. `HttpClientReactiveUtil` uses the application's `WebClient` bean, normally the load-balanced, token-relaying one from [`commons-security-reactive-api-client`](security.md#commons-security-reactive-api-client-webclient). Without one it builds a plain `WebClient` from the `WebClient.Builder` bean, or from `WebClient.builder()`.
 
 ---
 

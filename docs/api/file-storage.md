@@ -101,7 +101,7 @@ com.highkeen.commons.file.storage:
 
 ### `FileStorageProvider`
 
-`@Component`. `FileStorage getInstance()` returns the storage for the configured provider. It is created on first use and shared; an S3 client created this way is closed when the application shuts down. A missing setting (no `provider`, no `uri` for `FILESYSTEM`, no `s3.bucket` for `S3`, or no AWS SDK on the classpath for `S3`) fails with an `IllegalStateException` naming the property.
+Auto-configured bean (with `FileStorageProviderConfig`). `FileStorage getInstance()` returns the storage for the configured provider. It is created on first use and shared; an S3 client created this way is closed when the application shuts down. A missing setting (no `provider`, no `uri` for `FILESYSTEM`, no `s3.bucket` for `S3`, or no AWS SDK on the classpath for `S3`) fails with an `IllegalStateException` naming the property.
 
 ### `FileStorage`
 

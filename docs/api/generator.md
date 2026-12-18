@@ -33,7 +33,7 @@ String memberId = SequenceGenerator.getInstance().nextId();
 
 ## `CodeGenerationUtil`
 
-Spring `@Component`.
+Auto-configured bean; codes use `SecureRandom`.
 
 | Method | Description |
 |---|---|

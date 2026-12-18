@@ -76,5 +76,11 @@
 			<artifactId>commons-exception</artifactId>
 		</dependency>
 
+		<!-- a servlet web application context for the auto-configuration test -->
+		<dependency>
+			<groupId>jakarta.servlet</groupId>
+			<artifactId>jakarta.servlet-api</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 </project>

@@ -3,11 +3,13 @@ package com.highkeen.commons.reactive.client.config;
 import java.time.Duration;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Scope;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -33,16 +35,34 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import reactor.core.publisher.Mono;
 
+/**
+ * Auto-configuration for a load-balanced {@code WebClient} that forwards tokens: with a (reactive)
+ * {@code ClientRegistrationRepository} it sends a cached client-credentials token for
+ * {@code com.highkeen.commons.security.config.default-client-registration-id} when there is no user token, otherwise
+ * it relays the current user's JWT. Runs before Spring Boot's {@code WebClientAutoConfiguration}, so its
+ * {@code WebClient.Builder} (load-balanced, using the application's Jackson 2 {@code ObjectMapper}) is the one
+ * injected. Each bean backs off if the application defines its own.
+ */
+@AutoConfiguration(beforeName = "org.springframework.boot.webclient.autoconfigure.WebClientAutoConfiguration", afterName = {
+		"org.springframework.boot.jackson2.autoconfigure.Jackson2AutoConfiguration",
+		"org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientAutoConfiguration",
+		"org.springframework.boot.security.oauth2.client.autoconfigure.reactive.ReactiveOAuth2ClientAutoConfiguration" })
 @ConditionalOnClass(WebClient.class)
-@Configuration
 public class WebClientConfiguration {
 
 	private static final String B = "Bearer ";
-	@Autowired(required = false)
-	private SecurityConfigProperty securityConfigProperty;
 
+	private final SecurityConfigProperty securityConfigProperty;
+
+	public WebClientConfiguration(ObjectProvider<SecurityConfigProperty> securityConfigProperty) {
+		this.securityConfigProperty = securityConfigProperty.getIfAvailable();
+	}
+
+	/** Prototype, like Spring Boot's: a builder is mutable, so each injection point gets its own. */
 	@Bean
 	@LoadBalanced
+	@Scope("prototype")
+	@ConditionalOnMissingBean
 	WebClient.Builder builder(ObjectMapper objectMapper) {
 		
 		  ExchangeStrategies strategies = ExchangeStrategies
@@ -59,6 +79,7 @@ public class WebClientConfiguration {
 	}
 
 	@Bean
+	@ConditionalOnMissingBean
 	WebClient webClient(WebClient.Builder builder,Optional<ClientRegistrationRepository> crr,Optional<ReactiveClientRegistrationRepository> rcrr) {
 		
 		if(crr.isEmpty() && rcrr.isEmpty()) {

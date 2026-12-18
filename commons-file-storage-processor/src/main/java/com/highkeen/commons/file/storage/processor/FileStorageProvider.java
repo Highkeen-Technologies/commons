@@ -1,7 +1,6 @@
 package com.highkeen.commons.file.storage.processor;
 
 import org.springframework.beans.factory.DisposableBean;
-import org.springframework.stereotype.Component;
 import org.springframework.util.ClassUtils;
 import org.springframework.util.StringUtils;
 
@@ -14,7 +13,6 @@ import com.highkeen.commons.file.storage.processor.impl.S3StorageImpl;
  * Creates the {@link FileStorage} selected by {@code com.highkeen.commons.file.storage.provider}. The storage is
  * created on first use and shared; an S3 client is closed when the application context shuts down.
  */
-@Component
 public class FileStorageProvider implements DisposableBean {
 
 	private static final String S3_CLIENT_CLASS = "software.amazon.awssdk.services.s3.S3Client";

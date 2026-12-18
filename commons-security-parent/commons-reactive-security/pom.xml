@@ -72,5 +72,11 @@
 			<version>${project.version}</version>
 		</dependency>
 
+		<!-- run requests through the security filter chain in the auto-configuration test -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-webflux</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 </project>

@@ -9,11 +9,13 @@ import java.util.Base64;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
 import lombok.extern.slf4j.Slf4j;
 
-@Component
+/**
+ * Writes Base64 content to files in the directory set by {@code value.from.file}, and reads files back as Base64.
+ * Auto-configured as a bean when that property is set.
+ */
 @Slf4j
 public class FileUploadUtil {
 

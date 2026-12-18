@@ -3,7 +3,6 @@ package com.highkeen.commons.rule.engine;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 import com.highkeen.commons.rule.engine.helper.ReactiveRuleParser;
 import com.highkeen.commons.rule.engine.vo.RuleCondition;
@@ -11,7 +10,6 @@ import com.highkeen.commons.rule.engine.vo.RuleCondition;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-@Service
 public abstract class ReactiveInferenceEngine<T, O> {
 
     @Autowired
