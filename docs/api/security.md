@@ -263,7 +263,7 @@ try {
 
 `WebClientConfiguration` (auto-configuration) provides:
 
-- `@LoadBalanced WebClient.Builder` (prototype: each injection point gets its own builder) using the application `ObjectMapper` (so `PageModule`/`Jdk8Module` apply) — service names like `http://member-service` resolve through Spring Cloud LoadBalancer.
+- `@LoadBalanced WebClient.Builder` (prototype: each injection point gets its own builder) using the application's Jackson `JsonMapper` (so `PageModule` applies) — service names like `http://member-service` resolve through Spring Cloud LoadBalancer.
 - `WebClient` bean whose filter chooses the token:
 
 | Situation | Token used |

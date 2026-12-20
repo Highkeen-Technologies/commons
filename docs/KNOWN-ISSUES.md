@@ -8,4 +8,4 @@ Open issues and limitations. The issues found while writing the API docs (except
 
 | Location | Issue |
 |---|---|
-| Jackson | The library uses Jackson 2 (`com.fasterxml.jackson`) and brings in `spring-boot-jackson2`, so Spring Boot auto-configures a Jackson 2 `ObjectMapper` next to its default Jackson 3 `JsonMapper`. `spring-boot-jackson2` is deprecated in Spring Boot 4. `PageModule`, `JsonUtil`, `JsonValidator` and the load-balanced `WebClient.Builder` should move to Jackson 3 (`tools.jackson`) before Spring Boot drops Jackson 2. |
+| Jackson | None in this library: it uses Jackson 3 (`tools.jackson`) and Spring Boot's `JsonMapper`. Two third-party clients still use Jackson 2 internally: the Keycloak client libraries (`commons-security-keycloak`) and the Elasticsearch Java client (`commons-dao-elastic-search`). They bring `com.fasterxml.jackson.core:jackson-databind` 2.x but register no Spring beans. |

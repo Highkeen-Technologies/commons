@@ -1,6 +1,5 @@
 package com.highkeen.commons.util;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -8,16 +7,20 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonTokenId;
-import com.fasterxml.jackson.databind.BeanProperty;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.deser.ContextualDeserializer;
-import com.fasterxml.jackson.databind.type.CollectionType;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonTokenId;
+import tools.jackson.databind.BeanProperty;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.type.CollectionType;
 
-public class PageDeserializer extends JsonDeserializer<Page<?>> implements ContextualDeserializer {
+/**
+ * Reads Spring Data {@code Page} JSON ({@code content}, {@code number}, {@code size}, {@code totalElements}) into a
+ * {@code PageImpl}. Other properties, including {@code sort}, are ignored.
+ */
+public class PageDeserializer extends ValueDeserializer<Page<?>> {
     private static final String CONTENT = "content";
     private static final String NUMBER = "number";
     private static final String SIZE = "size";
@@ -25,7 +28,7 @@ public class PageDeserializer extends JsonDeserializer<Page<?>> implements Conte
     private JavaType valueType;
 
     @Override
-    public Page<?> deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+    public Page<?> deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
         final CollectionType valuesListType = ctxt.getTypeFactory().constructCollectionType(List.class, valueType);
 
         List<?> list = new ArrayList<>();
@@ -34,8 +37,8 @@ public class PageDeserializer extends JsonDeserializer<Page<?>> implements Conte
         long total = 0;
         if (p.isExpectedStartObjectToken()) {
             p.nextToken();
-            if (p.hasTokenId(JsonTokenId.ID_FIELD_NAME)) {
-                String propName = p.getCurrentName();
+            if (p.hasTokenId(JsonTokenId.ID_PROPERTY_NAME)) {
+                String propName = p.currentName();
                 do {
                     p.nextToken();
                     switch (propName) {
@@ -55,30 +58,30 @@ public class PageDeserializer extends JsonDeserializer<Page<?>> implements Conte
                             p.skipChildren();
                             break;
                     }
-                } while (((propName = p.nextFieldName())) != null);
+                } while ((propName = p.nextName()) != null);
             } else {
                 ctxt.handleUnexpectedToken(handledType(), p);
             }
         } else {
             ctxt.handleUnexpectedToken(handledType(), p);
         }
-
-        //Note that Sort field of Page is ignored here.
-        //Feel free to add more switch cases above to deserialize it as well.  
-        return new PageImpl<>(list, PageRequest.of(pageNumber, pageSize), total);
+        return new PageImpl<>(list, PageRequest.of(pageNumber, Math.max(pageSize, 1)), total);
     }
 
     /**
-     * This is the main point here.
-     * The PageDeserializer is created for each specific deserialization with concrete generic parameter type of Page.
+     * Creates a deserializer for the concrete element type of the {@code Page} being read, e.g. {@code MemberDto} for
+     * {@code Page<MemberDto>}.
      */
     @Override
-    public JsonDeserializer<?> createContextual(DeserializationContext ctxt, BeanProperty property) {
-        //This is the Page actually
+    public ValueDeserializer<?> createContextual(DeserializationContext ctxt, BeanProperty property) {
         final JavaType wrapperType = ctxt.getContextualType();
         final PageDeserializer deserializer = new PageDeserializer();
-        //This is the parameter of Page
         deserializer.valueType = wrapperType.containedType(0);
         return deserializer;
+    }
+
+    @Override
+    public Class<?> handledType() {
+        return Page.class;
     }
 }

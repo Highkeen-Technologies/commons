@@ -1,13 +1,13 @@
 package com.highkeen.commons.util.validator;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Parses a JSON string into {@code Map} / {@code List} / scalar values. */
 public class JsonValidator implements DataTypeValidator {
 
-	private final ObjectMapper objectMapper = new ObjectMapper();
+	private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
 	@Override
 	public Object validateAndConvert(Object data, String pattern) {
@@ -15,9 +15,9 @@ public class JsonValidator implements DataTypeValidator {
 			throw ValidationFailures.invalid("Invalid json data");
 		}
 		try {
-			return objectMapper.readValue(data.toString(), new TypeReference<Object>() {
+			return JSON_MAPPER.readValue(data.toString(), new TypeReference<Object>() {
 			});
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw ValidationFailures.invalid("Invalid json data", e);
 		}
 	}

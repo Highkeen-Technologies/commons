@@ -1,6 +1,6 @@
 # Base utilities & validators
 
-**Module:** `commons-base-util` (depends on `commons-exception`)
+**Module:** `commons-base-util` (depends on `commons-exception`; Jackson 3 through `spring-boot-jackson`)
 
 ```xml
 <dependency>
@@ -217,7 +217,7 @@ long end   = DateUtil.millisOfEndOfTheDay(now);
 
 ## `JsonUtil`
 
-Auto-configured bean wrapping the application `ObjectMapper`. Errors are logged and `null` is returned.
+Auto-configured bean wrapping the application's Jackson 3 `JsonMapper`. Errors are logged and `null` is returned.
 
 | Method | Description |
 |---|---|
@@ -283,8 +283,8 @@ try {
 
 | Class | Description |
 |---|---|
-| `HighkeenJacksonAutoConfiguration` | Auto-configuration that declares `PageModule` as a bean; Spring Boot adds it to the application's Jackson 2 `ObjectMapper` (Boot already registers `Jdk8Module`). Also provides `JsonUtil`. |
-| `PageModule` / `PageDeserializer` | Lets Jackson deserialize Spring Data `Page<T>` JSON (`content`, `number`, `size`, `totalElements`) into `PageImpl<T>`. |
+| `HighkeenJacksonAutoConfiguration` | Auto-configuration that declares `PageModule` as a bean; Spring Boot adds it to the application's Jackson 3 `JsonMapper`. Also provides `JsonUtil`. |
+| `PageModule` / `PageDeserializer` | Lets Jackson deserialize Spring Data `Page<T>` JSON (`content`, `number`, `size`, `totalElements`) into `PageImpl<T>`. Other properties such as `sort` are ignored; a missing `size` becomes 1. |
 
 Useful when one service returns a `Page` and another consumes it:
 
@@ -295,7 +295,7 @@ Mono<Page<MemberDto>> page = webClient.get()
         .bodyToMono(new ParameterizedTypeReference<Page<MemberDto>>() {});
 ```
 
-For an `ObjectMapper` you create yourself: `objectMapper.registerModule(new PageModule());`
+For a mapper you build yourself: `JsonMapper.builder().addModule(new PageModule()).build()`. Classes use the Jackson 3 packages (`tools.jackson.*`); the annotations (`@JsonProperty`, `@JsonIgnore`, ...) keep their `com.fasterxml.jackson.annotation` package.
 
 ---
 

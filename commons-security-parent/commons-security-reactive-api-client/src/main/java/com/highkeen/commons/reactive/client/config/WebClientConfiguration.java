@@ -13,8 +13,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
-import org.springframework.http.codec.json.Jackson2JsonDecoder;
-import org.springframework.http.codec.json.Jackson2JsonEncoder;
+import org.springframework.http.codec.json.JacksonJsonDecoder;
+import org.springframework.http.codec.json.JacksonJsonEncoder;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.client.registration.ReactiveClientRegistrationRepository;
@@ -31,20 +31,20 @@ import org.springframework.web.reactive.function.client.WebClient;
 import com.highkeen.commons.reactive.client.filter.DelegateFilterFunction;
 import com.highkeen.commons.security.config.SecurityConfigProperty;
 import com.highkeen.commons.security.dto.AccessTokenResponse;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import reactor.core.publisher.Mono;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Auto-configuration for a load-balanced {@code WebClient} that forwards tokens: with a (reactive)
  * {@code ClientRegistrationRepository} it sends a cached client-credentials token for
  * {@code com.highkeen.commons.security.config.default-client-registration-id} when there is no user token, otherwise
  * it relays the current user's JWT. Runs before Spring Boot's {@code WebClientAutoConfiguration}, so its
- * {@code WebClient.Builder} (load-balanced, using the application's Jackson 2 {@code ObjectMapper}) is the one
+ * {@code WebClient.Builder} (load-balanced, using the application's Jackson {@code JsonMapper}) is the one
  * injected. Each bean backs off if the application defines its own.
  */
 @AutoConfiguration(beforeName = "org.springframework.boot.webclient.autoconfigure.WebClientAutoConfiguration", afterName = {
-		"org.springframework.boot.jackson2.autoconfigure.Jackson2AutoConfiguration",
+		"org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration",
 		"org.springframework.boot.security.oauth2.client.autoconfigure.OAuth2ClientAutoConfiguration",
 		"org.springframework.boot.security.oauth2.client.autoconfigure.reactive.ReactiveOAuth2ClientAutoConfiguration" })
 @ConditionalOnClass(WebClient.class)
@@ -63,13 +63,13 @@ public class WebClientConfiguration {
 	@LoadBalanced
 	@Scope("prototype")
 	@ConditionalOnMissingBean
-	WebClient.Builder builder(ObjectMapper objectMapper) {
+	WebClient.Builder builder(JsonMapper jsonMapper) {
 		
 		  ExchangeStrategies strategies = ExchangeStrategies
 		            .builder()
 		            .codecs(clientDefaultCodecsConfigurer -> {
-		                clientDefaultCodecsConfigurer.defaultCodecs().jackson2JsonEncoder(new Jackson2JsonEncoder(objectMapper, MediaType.APPLICATION_JSON));
-		                clientDefaultCodecsConfigurer.defaultCodecs().jackson2JsonDecoder(new Jackson2JsonDecoder(objectMapper, MediaType.APPLICATION_JSON));
+		                clientDefaultCodecsConfigurer.defaultCodecs().jacksonJsonEncoder(new JacksonJsonEncoder(jsonMapper, MediaType.APPLICATION_JSON));
+		                clientDefaultCodecsConfigurer.defaultCodecs().jacksonJsonDecoder(new JacksonJsonDecoder(jsonMapper, MediaType.APPLICATION_JSON));
 
 		            }).build();
 

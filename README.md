@@ -135,7 +135,7 @@ Every module ships Spring Boot auto-configuration (`META-INF/spring/...AutoConfi
 
 | Module | Auto-configures | Active when |
 |---|---|---|
-| `commons-base-util` | `PageModule` on the Jackson 2 `ObjectMapper`, `JsonUtil` | always (`JsonUtil` needs an `ObjectMapper`) |
+| `commons-base-util` | `PageModule` on Spring Boot's Jackson 3 `JsonMapper`, `JsonUtil` | always (`JsonUtil` needs a `JsonMapper`) |
 | `commons-util` | `@ControllerAdvice` exception handlers; `FileUploadUtil` | servlet web app; `FileUploadUtil` when `value.from.file` is set |
 | `commons-util-reactive` | `HighkeenReactiveExceptionHandler` (replaces Boot's WebFlux error handler) | reactive web app |
 | `commons-generator` | `CodeGenerationUtil` | always |

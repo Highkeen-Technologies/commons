@@ -1,42 +1,37 @@
 package com.highkeen.commons.util;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import lombok.extern.slf4j.Slf4j;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Converts between objects and JSON with the application's Jackson {@code ObjectMapper}. Errors are logged and
+ * Converts between objects and JSON with the application's Jackson {@code JsonMapper}. Errors are logged and
  * {@code null} is returned. Auto-configured as a bean by {@code HighkeenJacksonAutoConfiguration}.
  */
 @Slf4j
 public class JsonUtil {
 
-	private final ObjectMapper objectMapper;
+	private final JsonMapper jsonMapper;
 
-	public JsonUtil(ObjectMapper objectMapper) {
-		this.objectMapper = objectMapper;
+	public JsonUtil(JsonMapper jsonMapper) {
+		this.jsonMapper = jsonMapper;
 	}
-	
-	
-	public Object convertHierarchyToJSON(String  json, Class<?> clazz) {
-		String data = null;
+
+	public Object convertHierarchyToJSON(String json, Class<?> clazz) {
 		try {
-			return objectMapper.readValue(json, clazz);
-		} catch (JsonProcessingException e) {
+			return jsonMapper.readValue(json, clazz);
+		} catch (JacksonException e) {
 			log.error("error processing json to object ", e);
+			return null;
 		}
-		return data;
 	}
-	
+
 	public String convertHierarchyToJSON(Object object) {
-		String json = null;
 		try {
-			json = objectMapper.writeValueAsString(object);
-		} catch (JsonProcessingException e) {
+			return jsonMapper.writeValueAsString(object);
+		} catch (JacksonException e) {
 			log.error("error processing json", e);
+			return null;
 		}
-		return json;
 	}
-	
 }
