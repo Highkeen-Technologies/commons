@@ -100,7 +100,7 @@ Note the direction token is `dsc`, not `desc`.
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-dao-jpa</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
 

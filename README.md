@@ -5,7 +5,7 @@ Shared Java libraries used by Highkeen microservices: exceptions and error handl
 | | |
 |---|---|
 | **Group ID** | `com.highkeen.commons` |
-| **Version** | `0.1.0-SNAPSHOT` |
+| **Version** | `0.1.0` |
 | **Java** | 21 |
 | **Spring Boot** | 4.2.0 (parent POM) |
 | **Spring Cloud** | 2026.0.0 |
@@ -116,7 +116,7 @@ Import the parent's versions with a BOM-style `dependencyManagement` entry, or r
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-exception</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
 

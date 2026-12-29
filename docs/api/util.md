@@ -13,7 +13,7 @@ Use one or the other, not both.
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-util</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
 
@@ -148,7 +148,7 @@ try (PreparedStatement ps = conn.prepareStatement("insert into member(name, sum_
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-util-reactive</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
 

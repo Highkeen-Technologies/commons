@@ -101,7 +101,7 @@ Missing claims are skipped, so a service-account token without `scope` or `realm
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-security</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
 
@@ -166,7 +166,7 @@ if (!UserMetaDataContextHolder.isCurrentUserAllowedToExecuteOperationByUserType(
 <dependency>
     <groupId>com.highkeen.commons</groupId>
     <artifactId>commons-reactive-security</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
 </dependency>
 ```
 
